@@ -1,0 +1,250 @@
+/**
+ * HDUES — nút bấm thống nhất (primary gradient + outline như mock UI).
+ * Dùng chung cho layout và các trang standalone (quiz, login).
+ */
+:root {
+  --hd-btn-radius: 12px;
+  --hd-btn-radius-sm: 10px;
+  --hd-primary-from: #7c3aed;
+  --hd-primary-to: #4f46e5;
+  --hd-outline-border: rgba(124, 58, 237, 0.42);
+  --hd-outline-text: #4c1d95;
+  --hd-outline-hover-bg: #f5f3ff;
+}
+
+/* Bootstrap — không đụng tới nút đóng alert/modal */
+.btn:not(.btn-close) {
+  border-radius: var(--hd-btn-radius);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  padding: 0.5rem 1.25rem;
+  line-height: 1.4;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.btn-sm:not(.btn-close) {
+  border-radius: var(--hd-btn-radius-sm);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+.btn-lg:not(.btn-close) {
+  border-radius: 14px;
+  padding: 0.6rem 1.5rem;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--hd-primary-from), var(--hd-primary-to)) !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: linear-gradient(135deg, #6d28d9, #4338ca) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+}
+
+.btn-primary:active {
+  filter: brightness(0.96);
+}
+
+.btn-outline-primary,
+.btn-outline-secondary {
+  background: #fff !important;
+  border: 1px solid var(--hd-outline-border) !important;
+  color: var(--hd-outline-text) !important;
+  box-shadow: none;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-secondary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-secondary:focus-visible {
+  background: var(--hd-outline-hover-bg) !important;
+  border-color: rgba(124, 58, 237, 0.65) !important;
+  color: #312e81 !important;
+}
+
+.btn-secondary {
+  background: #fff !important;
+  border: 1px solid var(--hd-outline-border) !important;
+  color: var(--hd-outline-text) !important;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  background: var(--hd-outline-hover-bg) !important;
+  border-color: rgba(124, 58, 237, 0.65) !important;
+  color: #312e81 !important;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #059669, #047857) !important;
+  border: none !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+}
+
+.btn-success:hover,
+.btn-success:focus-visible {
+  background: linear-gradient(135deg, #047857, #065f46) !important;
+  color: #fff !important;
+}
+
+.btn-danger {
+  border-radius: var(--hd-btn-radius);
+}
+
+.btn-outline-danger {
+  background: #fff !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: #b91c1c !important;
+}
+
+.btn-outline-danger:hover,
+.btn-outline-danger:focus-visible {
+  background: #fef2f2 !important;
+  border-color: rgba(239, 68, 68, 0.65) !important;
+  color: #991b1b !important;
+}
+
+/* Alias dùng sẵn trong nhiều template */
+.btn-purple {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: none;
+  border-radius: var(--hd-btn-radius);
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #fff !important;
+  text-decoration: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--hd-primary-from), var(--hd-primary-to));
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-purple:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+  color: #fff !important;
+}
+
+.btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 1px solid var(--hd-outline-border);
+  border-radius: var(--hd-btn-radius);
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--hd-outline-text) !important;
+  background: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-soft:hover {
+  background: var(--hd-outline-hover-bg);
+  border-color: rgba(124, 58, 237, 0.55);
+  color: #312e81 !important;
+}
+
+button.btn-purple,
+button.btn-soft {
+  font-family: inherit;
+}
+
+/* Quiz / trang tự tạo class */
+.btn-save,
+.btn-create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--hd-btn-radius);
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #fff !important;
+  cursor: pointer;
+  text-decoration: none;
+  background: linear-gradient(135deg, var(--hd-primary-from), var(--hd-primary-to));
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+  transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-save:hover,
+.btn-create:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+}
+
+.btn-cancel {
+  border: 1px solid var(--hd-outline-border);
+  border-radius: var(--hd-btn-radius);
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--hd-outline-text);
+  background: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-cancel:hover {
+  background: var(--hd-outline-hover-bg);
+  border-color: rgba(124, 58, 237, 0.55);
+}
+
+.btn-action {
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: 1px solid var(--hd-outline-border);
+  background: #fff;
+  border-radius: var(--hd-btn-radius);
+  padding: 0.45rem 0.75rem;
+  color: var(--hd-outline-text);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-action:hover {
+  background: var(--hd-outline-hover-bg);
+  border-color: rgba(124, 58, 237, 0.55);
+  color: #312e81;
+}
+
+/* Login */
+.google-btn {
+  appearance: none;
+  border: none;
+  border-radius: var(--hd-btn-radius);
+  padding: 0.6rem 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  width: 100%;
+  max-width: 300px;
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--hd-primary-from), var(--hd-primary-to));
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+  transition: filter 0.15s ease;
+}
+
+.google-btn:hover {
+  filter: brightness(1.06);
+}
+
+.google-btn:active {
+  transform: translateY(1px);
+}

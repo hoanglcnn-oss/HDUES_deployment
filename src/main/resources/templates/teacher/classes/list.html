@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'My Classes')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .st-page { background: #f3f1fb; border-radius: 1rem; padding: 1.25rem; border: 1px solid #ece8ff; }
+        .st-hero {
+            padding:1.5rem 1.8rem 1.7rem; color:#fff; background:linear-gradient(135deg,#261b5f 0%,#5b21b6 100%);
+            border-radius:1rem; box-shadow:0 14px 30px rgba(76,29,149,0.18); margin-bottom:1.4rem;
+        }
+        .st-breadcrumb { font-size:0.9rem; color:rgba(255,255,255,0.82); display:flex; align-items:center; gap:0.45rem; margin-bottom:0.9rem; }
+        .st-title { font-size:2.15rem; font-weight:700; letter-spacing:-0.01em; margin:0 0 0.3rem; }
+        .st-subtitle { font-size:1rem; color:rgba(255,255,255,0.92); margin:0; }
+        .gr-card { background:#fff; border-radius:1rem; border:1px solid #e2e8f0; box-shadow:0 2px 6px rgba(15,23,42,0.04); padding:1.2rem; margin-bottom:1rem; }
+        .gr-section-title { font-size:0.8rem; font-weight:700; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.5rem; }
+        .gr-select { border-radius:0.75rem; min-height:46px; border:1px solid #d0d5dd; }
+        .st-empty { background:#fff; border:2px dashed #ddd6fe; border-radius:1rem; }
+
+        /* GC Card - Google Classroom inspired */
+        .gc-card {
+            border-radius: 0.65rem; background: #fff;
+            border: 1px solid #e5e7eb; overflow: hidden; color: inherit; display: block;
+            transition: box-shadow 0.2s cubic-bezier(0.22,1,0.36,1), transform 0.15s cubic-bezier(0.22,1,0.36,1), border-color 0.15s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+        .gc-card:hover { color: inherit; box-shadow: 0 8px 24px rgba(0,0,0,0.10); transform: translateY(-2px); border-color: #c7d2fe; }
+
+        .gc-header { padding: 1.1rem 1.15rem; color: #fff; position: relative; min-height: 88px; display: flex; flex-direction: column; justify-content: flex-end; }
+        .gc-header .class-name { font-weight: 600; font-size: 1rem; margin-bottom: 0.1rem; line-height: 1.3; }
+        .gc-header .class-subject { font-size: 0.8rem; opacity: 0.92; font-weight: 500; }
+        .gc-header .class-teacher { font-size: 0.72rem; opacity: 0.78; margin-top: 0.15rem; }
+        .gc-semester-badge {
+            position: absolute; top: 0.6rem; right: 0.6rem;
+            background: rgba(0,0,0,0.18);
+            color: #fff; font-size: 0.62rem; font-weight: 600;
+            padding: 0.15rem 0.45rem; border-radius: 999px;
+            letter-spacing: 0.02em;
+        }
+
+        /* Flat GC-like colors - Google Classroom card palette */
+        .gc-header.color-0  { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+        .gc-header.color-1  { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+        .gc-header.color-2  { background: linear-gradient(135deg, #059669, #10b981); }
+        .gc-header.color-3  { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .gc-header.color-4  { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .gc-header.color-5  { background: linear-gradient(135deg, #db2777, #ec4899); }
+        .gc-header.color-6  { background: linear-gradient(135deg, #4338ca, #6366f1); }
+        .gc-header.color-7  { background: linear-gradient(135deg, #0f766e, #14b8a6); }
+        .gc-header.color-8  { background: linear-gradient(135deg, #b45309, #eab308); }
+        .gc-header.color-9  { background: linear-gradient(135deg, #be123c, #f43f5e); }
+        .gc-header.color-10 { background: linear-gradient(135deg, #7e22ce, #a855f7); }
+        .gc-header.color-11 { background: linear-gradient(135deg, #0369a1, #38bdf8); }
+        .gc-header.color-12 { background: linear-gradient(135deg, #15803d, #4ade80); }
+        .gc-header.color-13 { background: linear-gradient(135deg, #c2410c, #fb923c); }
+        .gc-header.color-14 { background: linear-gradient(135deg, #9f1239, #fb7185); }
+        .gc-header.color-15 { background: linear-gradient(135deg, #1d4ed8, #60a5fa); }
+
+        .gc-body { padding: 0.85rem 1.15rem 0.75rem; }
+        .gc-body-label { font-size: 0.68rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.3rem; }
+        .gc-body-value { font-size: 0.82rem; color: #374151; line-height: 1.5; }
+
+        .gc-footer { padding: 0.65rem 1.15rem 0.85rem; border-top: 1px solid #f3f4f6; background: #fafafa; }
+        .gc-btn { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 0.4rem; transition: background 0.15s; }
+        .gc-btn-primary { background: #6366f1; color: #fff; }
+        .gc-btn-primary:hover { background: #4f46e5; color: #fff; }
+
+        /* Stats row */
+        .gc-stats { display: flex; gap: 0.75rem; padding: 0.7rem 1.15rem; border-top: 1px solid #f3f4f6; background: #fafafa; }
+        .gc-stat { display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .gc-stat-num { font-size: 1.1rem; font-weight: 700; color: #374151; line-height: 1.1; }
+        .gc-stat-label { font-size: 0.62rem; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.1rem; }
+
+        /* Deadline strip */
+        .deadline-strip {
+            padding: 0.3rem 1.15rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .deadline-strip.overdue { background: #fef2f2; color: #dc2626; }
+        .deadline-strip.due-soon { background: #fffbeb; color: #d97706; }
+        .deadline-strip.due-later { background: #f0fdf4; color: #16a34a; }
+
+        /* Pending grading badge */
+        .gc-pending-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .gc-pending-badge.has-pending { background: #fef3c7; color: #92400e; }
+        .gc-pending-badge.none { background: #f3f4f6; color: #9ca3af; }
+
+        /* Client-side search */
+        .gc-card[data-hidden] { display: none; }
+        .no-results { display: none; }
+    </style>
+
+    <div class="st-page">
+        <div class="st-hero">
+            <div class="st-breadcrumb">
+                <span>Home</span>
+                <i class="bi bi-chevron-right"></i>
+                <span style="color:#fff;font-weight:600;">My Classes</span>
+            </div>
+            <h1 class="st-title">My Classes</h1>
+            <p class="st-subtitle">
+                <th:block th:if="${currentSemester != null}">Classes you are teaching for <th:block th:text="${currentSemester.value}">HK1 2025</th:block>.</th:block>
+                <th:block th:unless="${currentSemester != null}">Classes you are teaching.</th:block>
+            </p>
+        </div>
+
+        <div class="gr-card">
+            <form th:action="@{/teacher/classes}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <div class="gr-section-title">Semester</div>
+                    <select class="form-select gr-select" name="semesterId" onchange="this.form.submit()">
+                        <option th:each="semester : ${semesters}"
+                                th:value="${semester.id}"
+                                th:text="${semester.value}"
+                                th:selected="${semester.id == selectedSemesterId}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <div class="gr-section-title">Search</div>
+                    <input type="text" name="search" class="form-control"
+                           placeholder="Class code or subject name..."
+                           th:value="${searchQuery}"
+                           style="border-radius:0.75rem; min-height:46px; border:1px solid #d0d5dd;" />
+                </div>
+            </form>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${classViews == null or classViews.isEmpty()}" class="st-empty text-center py-5">
+            <i class="bi bi-mortarboard" style="font-size: 3rem; color: #7c3aed;"></i>
+            <h4 class="mt-3">No classes assigned yet</h4>
+            <p class="text-muted">Classes you are teaching will appear here.</p>
+        </div>
+
+        <!-- Class card grid -->
+        <div th:if="${classViews != null and not classViews.isEmpty()}" class="row g-3" id="classGrid">
+            <th:block th:each="item, stat : ${classViews}">
+                <div class="col-md-6 col-lg-4 d-flex flex-column class-card-wrapper"
+                     th:data-label="${item.classCode + ' ' + item.subjectName}">
+                    <a class="gc-card text-decoration-none"
+                       th:href="${item.subjectId != null} ? @{/teacher/classes/{classId}/subjects/{subjectId}(classId=${item.classId}, subjectId=${item.subjectId})} : @{/teacher/classes/{classId}(classId=${item.classId})}">
+                        <div class="gc-header" th:classappend="' color-' + (${stat.index} % 16)">
+                            <span class="gc-semester-badge" th:text="${item.semesterValue != null ? item.semesterValue : ''}">HK1 2025</span>
+                            <h5 class="class-name" th:text="${item.classCode}">Class Code</h5>
+                            <div class="class-subject" th:text="${item.subjectName != null ? item.subjectName : 'No subject assigned'}">Subject</div>
+                            <div class="class-teacher" th:text="${item.teacherName != null ? item.teacherName : ''}"></div>
+                        </div>
+
+                        <!-- Deadline strip -->
+                        <div th:if="${item.deadlineLabel != null}"
+                             class="deadline-strip" th:classappend="${item.deadlineCss}">
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${item.deadlineLabel}">Due tomorrow</span>
+                        </div>
+
+                        <!-- Stats row -->
+                        <div class="gc-stats">
+                            <div class="gc-stat">
+                                <span class="gc-stat-num" th:text="${item.lessonCount}">0</span>
+                                <span class="gc-stat-label">Lessons</span>
+                            </div>
+                            <div class="gc-stat">
+                                <span class="gc-stat-num" th:text="${item.studentCount}">0</span>
+                                <span class="gc-stat-label">Students</span>
+                            </div>
+                            <div class="gc-stat">
+                                <th:block th:if="${item.pendingGradingCount > 0}">
+                                    <span class="gc-stat-num" style="color:#d97706" th:text="${item.pendingGradingCount}">0</span>
+                                    <span class="gc-stat-label" style="color:#d97706">To Grade</span>
+                                </th:block>
+                                <th:block th:unless="${item.pendingGradingCount > 0}">
+                                    <span class="gc-stat-num" style="color:#9ca3af" th:text="${item.pendingGradingCount}">0</span>
+                                    <span class="gc-stat-label" style="color:#9ca3af">To Grade</span>
+                                </th:block>
+                            </div>
+                        </div>
+
+                        <div class="gc-footer">
+                            <span class="gc-btn gc-btn-primary">Open <i class="bi bi-arrow-right" style="font-size:0.75rem"></i></span>
+                        </div>
+                    </a>
+                </div>
+            <!-- No results message -->
+            <div class="no-results col-12 text-center py-5" id="noResults">
+                <i class="bi bi-search" style="font-size: 2.5rem; color: #7c3aed;"></i>
+                <h5 class="mt-3 text-muted">No classes match your search</h5>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+    (function() {
+        const searchInput = document.querySelector('input[name="search"]');
+        const grid = document.getElementById('classGrid');
+        const noResults = document.getElementById('noResults');
+        if (!searchInput || !grid || !noResults) return;
+
+        const cards = grid.querySelectorAll('.class-card-wrapper');
+
+        function filter() {
+            const q = searchInput.value.trim().toLowerCase();
+            let visible = 0;
+            cards.forEach(w => {
+                const label = (w.getAttribute('data-label') || '').toLowerCase();
+                const match = q === '' || label.includes(q);
+                w.setAttribute('data-hidden', match ? null : 'true');
+                if (match) visible++;
+            });
+            noResults.style.display = visible === 0 ? 'block' : 'none';
+        }
+
+        searchInput.addEventListener('input', filter);
+        filter();
+    })();
+    </script>
+</div>
+</body>
+</html>
+

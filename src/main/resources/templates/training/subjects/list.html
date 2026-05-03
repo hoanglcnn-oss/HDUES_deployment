@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Subject List')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .st-page { background: #f3f1fb; border-radius: 1rem; padding: 1.25rem; border: 1px solid #ece8ff; }
+        .st-breadcrumb { font-size: 0.82rem; color: #8b8fa7; margin-bottom: 0.35rem; }
+        .st-title { font-size: 1.9rem; font-weight: 700; color: #1f2233; margin-bottom: 0.15rem; }
+        .st-subtitle { color: #7f8398; margin-bottom: 0; }
+        .st-filter-card, .st-table-card { border: 1px solid #e8e3fb; border-radius: 0.95rem; background: #fff; box-shadow: 0 8px 24px rgba(100, 94, 140, 0.08); }
+        .st-filter-card { padding: 1rem; }
+        .st-filter-label { font-size: 0.78rem; color: #8f93ac; font-weight: 600; margin-bottom: 0.45rem; }
+        .st-input { border-radius: 0.65rem; border: 1px solid #dfd8f7; box-shadow: none; }
+        .st-table { margin-bottom: 0; }
+        .st-table thead th { background: #f6f4fd; color: #868ba2; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #e8e3fb; font-weight: 700; padding: 0.9rem 1rem; }
+        .st-table tbody td { border-bottom: 1px solid #efebfb; padding: 0.95rem 1rem; vertical-align: middle; }
+        .badge-active { background: #e6f9ee; color: #1d8751; border-radius: 999px; padding: 0.34rem 0.68rem; font-size: 0.74rem; font-weight: 700; }
+        .badge-inactive { background: #eef0f5; color: #636987; border-radius: 999px; padding: 0.34rem 0.68rem; font-size: 0.74rem; font-weight: 700; }
+        .icon-btn { border: 1px solid #e3dcfa; background: #fff; border-radius: 0.5rem; width: 31px; height: 31px; color: #7e8198; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+        .icon-btn:hover { color: #5c38bd; border-color: #cdbdf7; }
+        .st-footer { padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .st-pagination .page-link { border: 1px solid #e6dffc; color: #6a5cae; border-radius: 0.6rem; margin: 0 0.16rem; min-width: 30px; text-align: center; }
+        .st-pagination .page-item:first-child .page-link, .st-pagination .page-item:last-child .page-link { border-radius: 0.6rem; padding-inline: 0.75rem; font-weight: 600; }
+        .st-pagination .page-item.active .page-link { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+        .subject-delete-modal .modal-content { border: 0; border-radius: 1rem; box-shadow: 0 20px 45px rgba(76, 29, 149, 0.18); }
+        .subject-delete-icon { width: 52px; height: 52px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #fef2f2; color: #dc2626; font-size: 1.35rem; }
+        .st-row-link { cursor: pointer; }
+        .st-row-link:hover { background-color: #f9f7ff !important; }
+        .st-row-link:hover td:first-child { border-radius: 0.5rem 0 0 0.5rem; }
+        .st-row-link:hover td:last-child { border-radius: 0 0.5rem 0.5rem 0; }
+        .status-filter-group { display: flex; gap: 0; border: 1px solid #dfd8f7; border-radius: 0.65rem; overflow: hidden; }
+        .status-filter-btn { border: none; border-radius: 0; padding: 0.45rem 0.9rem; font-size: 0.82rem; font-weight: 600; background: #fff; color: #6a5cae; transition: all 0.15s; flex: 1; }
+        .status-filter-btn:hover { background: #f0edf9; }
+        .status-filter-btn.active { background: #6d28d9; color: #fff; }
+    </style>
+
+    <div class="st-page">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <div class="st-breadcrumb">Home / Training / Subjects</div>
+                <h2 class="st-title">Subjects</h2>
+                <p class="st-subtitle">View and manage subject definitions in the training catalog.</p>
+            </div>
+            <a th:href="@{/training/subjects/new}" class="btn-purple text-decoration-none">
+                <i class="bi bi-plus-circle"></i> New Subject
+            </a>
+        </div>
+
+        <div class="st-filter-card mb-3">
+            <form th:action="@{/training/subjects}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="st-filter-label">Search</label>
+                    <input type="text" name="search" class="form-control st-input" placeholder="Search by code or name..." th:value="${search}">
+                </div>
+                <div class="col-md-4">
+                    <label class="st-filter-label">Status</label>
+                    <div class="status-filter-group">
+                        <button type="button" class="status-filter-btn" data-status="">All</button>
+                        <button type="button" class="status-filter-btn" data-status="true">Active</button>
+                        <button type="button" class="status-filter-btn" data-status="false">Inactive</button>
+                    </div>
+                    <input type="hidden" name="status" id="statusFilterInput" th:value="${status}">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn-soft w-100" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="st-table-card">
+            <div class="table-responsive">
+                <table class="table table-hover st-table">
+                    <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th class="text-end">Manage</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="subject : ${subjects}"
+                         class="st-row-link js-row-click"
+                         th:data-href="@{/training/subjects/edit/{id}(id=${subject.id})}">
+                        <td class="fw-semibold" th:text="${subject.code}">CODE</td>
+                        <td th:text="${subject.name}">Name</td>
+                        <td th:text="${subject.description}">Description</td>
+                        <td>
+                            <span th:if="${subject.status}" class="badge-active">Active</span>
+                            <span th:unless="${subject.status}" class="badge-inactive">Inactive</span>
+                        </td>
+                        <td class="text-end" onclick="event.stopPropagation()">
+                            <a th:href="@{/training/manage-lessons(subjectId=${subject.id})}" class="icon-btn" title="Manage Lessons">
+                                <i class="bi bi-journal-text"></i>
+                            </a>
+                            <button type="button"
+                                    class="icon-btn js-delete-subject"
+                                    title="Delete"
+                                    style="background:#fef2f2;border-color:#fecaca;color:#dc2626;"
+                                    th:attr="data-subject-code=${subject.code},data-subject-name=${subject.name}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(subjects)}">
+                        <td colspan="5" class="text-center py-4 text-muted">No subjects found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="st-footer" th:if="${totalPages > 0}">
+                <div class="text-muted small">Showing page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span></div>
+                <ul class="pagination pagination-sm mb-0 st-pagination">
+                    <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/training/subjects(page=${currentPage - 1}, search=${search}, status=${status})}">Prev</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${i == currentPage ? 'active' : ''}">
+                        <a class="page-link" th:href="@{/training/subjects(page=${i}, search=${search}, status=${status})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage == totalPages - 1 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/training/subjects(page=${currentPage + 1}, search=${search}, status=${status})}">Next</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade subject-delete-modal" id="deleteSubjectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body p-4 text-center">
+                    <div class="subject-delete-icon mx-auto mb-3">
+                        <i class="bi bi-trash3"></i>
+                    </div>
+                    <h5 class="mb-2">Delete subject?</h5>
+                    <p class="text-muted mb-1">
+                        You are about to delete <strong id="deleteSubjectCode">this subject</strong>.
+                    </p>
+                    <p class="text-muted mb-4" id="deleteSubjectName">This action cannot be undone.</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger px-4" id="confirmDeleteSubjectBtn">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Status filter buttons ---
+            const statusFilterInput = document.getElementById('statusFilterInput');
+            const filterBtns = document.querySelectorAll('.status-filter-btn');
+            const filterForm = document.querySelector('.st-filter-card form');
+
+            // Sync active state on page load
+            filterBtns.forEach(function(btn) {
+                const btnStatus = btn.dataset.status;
+                const currentStatus = statusFilterInput ? statusFilterInput.value : '';
+                btn.classList.toggle('active', btnStatus === currentStatus);
+            });
+
+            // Handle filter button clicks
+            filterBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (statusFilterInput) statusFilterInput.value = btn.dataset.status;
+                    filterForm.submit();
+                });
+            });
+
+            // --- Row click to edit ---
+            document.querySelectorAll('.js-row-click').forEach(function(row) {
+                row.addEventListener('click', function(e) {
+                    if (e.target.closest('td:last-child')) return; // ignore manage col clicks
+                    const href = row.dataset.href;
+                    if (href) window.location.href = href;
+                });
+            });
+
+            // --- Delete modal ---
+            const deleteModalElement = document.getElementById('deleteSubjectModal');
+            const deleteModal = new bootstrap.Modal(deleteModalElement);
+            const deleteSubjectCode = document.getElementById('deleteSubjectCode');
+            const deleteSubjectName = document.getElementById('deleteSubjectName');
+            const confirmDeleteButton = document.getElementById('confirmDeleteSubjectBtn');
+            let activeDeleteForm = null;
+
+            document.querySelectorAll('.js-delete-subject').forEach(function(button) {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    activeDeleteForm = button.closest('form');
+                    const subjectCode = button.dataset.subjectCode || 'this subject';
+                    const subjectName = button.dataset.subjectName || '';
+
+                    deleteSubjectCode.textContent = subjectCode;
+                    deleteSubjectName.textContent = subjectName
+                            ? 'Subject name: ' + subjectName + '. This action cannot be undone.'
+                            : 'This action cannot be undone.';
+
+                    deleteModal.show();
+                });
+            });
+
+            confirmDeleteButton.addEventListener('click', function () {
+                if (activeDeleteForm) activeDeleteForm.submit();
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

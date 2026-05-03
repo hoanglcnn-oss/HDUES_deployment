@@ -1,0 +1,102 @@
+<!-- Shared Google Classroom-style class card fragment -->
+<!-- Usage: th:replace="~{fragments/class-card :: classCard(${classRoom}, ${isTeacher})}" -->
+
+<th:block th:fragment="classCard(classRoom, isTeacher)">
+    <style>
+        .gc-card {
+            border: 1px solid #ece8ff; border-radius: 1rem; background: rgba(255,255,255,0.92);
+            box-shadow: 0 10px 24px rgba(88, 70, 160, 0.08); overflow: hidden;
+            transition: box-shadow 0.2s, transform 0.15s, border-color 0.15s;
+            text-decoration: none; color: inherit; display: block; backdrop-filter: blur(8px);
+        }
+        a.gc-card:hover { text-decoration: none; color: inherit; box-shadow: 0 18px 32px rgba(88,70,160,0.14); transform: translateY(-3px); border-color: #d8ccff; }
+
+        .gc-header { padding: 1.15rem 1.25rem; }
+        .gc-header .class-name { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.15rem; }
+        .gc-header .class-subject { font-size: 0.8rem; opacity: 0.88; }
+        .gc-header .class-teacher { font-size: 0.75rem; opacity: 0.75; margin-top: 0.2rem; }
+
+        .gc-header.color-0  { background: linear-gradient(135deg, #6d28d9, #7c3aed); color: #fff; }
+        .gc-header.color-1  { background: linear-gradient(135deg, #0891b2, #06b6d4); color: #fff; }
+        .gc-header.color-2  { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+        .gc-header.color-3  { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+        .gc-header.color-4  { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+        .gc-header.color-5  { background: linear-gradient(135deg, #db2777, #ec4899); color: #fff; }
+        .gc-header.color-6  { background: linear-gradient(135deg, #4338ca, #6366f1); color: #fff; }
+        .gc-header.color-7  { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; }
+        .gc-header.color-8  { background: linear-gradient(135deg, #b45309, #eab308); color: #fff; }
+        .gc-header.color-9  { background: linear-gradient(135deg, #be123c, #f43f5e); color: #fff; }
+        .gc-header.color-10 { background: linear-gradient(135deg, #7e22ce, #a855f7); color: #fff; }
+        .gc-header.color-11 { background: linear-gradient(135deg, #0369a1, #38bdf8); color: #fff; }
+        .gc-header.color-12 { background: linear-gradient(135deg, #15803d, #4ade80); color: #fff; }
+        .gc-header.color-13 { background: linear-gradient(135deg, #c2410c, #fb923c); color: #fff; }
+        .gc-header.color-14 { background: linear-gradient(135deg, #9f1239, #fb7185); color: #fff; }
+        .gc-header.color-15 { background: linear-gradient(135deg, #1d4ed8, #60a5fa); color: #fff; }
+
+        .gc-body { padding: 1rem 1.25rem 0.9rem; }
+        .gc-body-label { font-size: 0.7rem; font-weight: 700; color: #8a82aa; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.35rem; }
+        .gc-body-value { font-size: 0.85rem; color: #334155; line-height: 1.6; }
+        .gc-body-empty { font-size: 0.8rem; color: #94a3b8; font-style: italic; }
+
+        .gc-footer { padding: 0.8rem 1.25rem 1rem; border-top: 1px solid #f4f0ff; background: rgba(250,249,255,0.85); display: flex; gap: 0.5rem; align-items: center; }
+        .gc-btn {
+            display: inline-flex; align-items: center; gap: 0.3rem;
+            font-size: 0.78rem; font-weight: 600;
+            text-decoration: none; padding: 0.42rem 0.82rem;
+            border-radius: 0.55rem; transition: background 0.15s, color 0.15s;
+        }
+        .gc-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+        .gc-btn-primary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; }
+        .gc-btn-primary:hover { background: #6d28d9; }
+        .gc-btn-outline { background: #fff; color: #475569; border: 1px solid #e2e8f0; }
+        .gc-btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+    </style>
+
+    <div class="col-md-6 col-lg-4 d-flex flex-column">
+        <!-- Card is an <a> tag so href is native browser navigation, no JS needed -->
+        <a class="gc-card"
+           th:href="${isTeacher} ? @{/teacher/classes/{id}(id=${classRoom.id})} : @{/student/classes/{id}(id=${classRoom.id})}">
+
+            <!-- Colored header: white text on colored bg -->
+            <div class="gc-header" th:classappend="'color-' + (${classRoom.id} % 16)">
+                <h5 class="class-name" th:text="${classRoom.code}"></h5>
+                <div class="class-subject" th:text="${#lists.isEmpty(classRoom.subjects) ? '' : classRoom.subjects[0].name}"></div>
+                <th:block th:if="${!isTeacher}">
+                    <div class="class-teacher" th:text="${classRoom.teacher != null} ? ${classRoom.teacher.fullName} : ''"></div>
+                </th:block>
+            </div>
+
+            <!-- White body: dark text -->
+            <div class="gc-body">
+                <div class="gc-body-label">Materials</div>
+                <th:block th:if="${not #lists.isEmpty(classRoom.subjects)}">
+                    <div class="gc-body-value">
+                        <th:block th:each="subject, iter : ${classRoom.subjects}">
+                            <th:block th:text="${subject.name}"></th:block><th:block th:if="${!iter.last}">, </th:block>
+                        </th:block>
+                    </div>
+                </th:block>
+                <th:block th:if="${#lists.isEmpty(classRoom.subjects)}">
+                    <div class="gc-body-empty">No materials yet</div>
+                </th:block>
+            </div>
+
+            <!-- White footer: Teacher sees both buttons, Student sees only Material Details -->
+            <div class="gc-footer">
+                <span class="gc-btn gc-btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" /></svg>
+                    Material Details
+                </span>
+                <!-- Teacher only: Lesson Details -->
+                <th:block th:if="${isTeacher}">
+                    <span class="gc-btn gc-btn-outline"
+                          th:href="@{/training/classes/{id}/lessons(id=${classRoom.id})}"
+                          onclick="event.preventDefault(); location.href=this.getAttribute('href');">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg>
+                        Lesson Details
+                    </span>
+                </th:block>
+            </div>
+        </a>
+    </div>
+</th:block>

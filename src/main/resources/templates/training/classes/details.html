@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Class Details')}">
+<body>
+<div th:fragment="content">
+
+<style>
+    /* ── Page Shell ─────────────────────────────────────────── */
+    .cd-root { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    /* ── Hero Header ───────────────────────────────────────── */
+    .cd-hero {
+        background: #fff;
+        border: 1px solid #ece8ff;
+        border-radius: 1.1rem;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+    }
+    .cd-hero-left { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+    .cd-hero-badge {
+        width: 52px; height: 52px; flex-shrink: 0;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #7c3aed, #5b21b6);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 1.25rem;
+        box-shadow: 0 10px 20px rgba(92, 28, 185, 0.25);
+    }
+    .cd-hero-meta { min-width: 0; }
+    .cd-hero-code {
+        font-size: 1.5rem; font-weight: 700; color: #1f2233;
+        line-height: 1.2; margin: 0;
+    }
+    .cd-hero-sub { font-size: 0.8rem; color: #9895b5; margin: 0.2rem 0 0; }
+    .cd-hero-right { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; flex-wrap: wrap; }
+
+    /* ── Slide-in Drawer ──────────────────────────────── */
+    .cd-drawer-overlay {
+        position: fixed; inset: 0; z-index: 1040;
+        background: rgba(15, 10, 40, 0.35);
+        backdrop-filter: blur(2px);
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+    .cd-drawer-overlay.is-open { opacity: 1; pointer-events: auto; }
+
+    .cd-drawer {
+        position: fixed; top: 0; right: 0; bottom: 0; z-index: 1045;
+        width: 360px; max-width: 90vw;
+        background: #fff;
+        border-left: 1px solid #ede9ff;
+        box-shadow: -8px 0 40px rgba(76, 29, 149, 0.15);
+        transform: translateX(100%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        display: flex; flex-direction: column;
+        overflow: hidden;
+    }
+    .cd-drawer.is-open { transform: translateX(0); }
+
+    .cd-drawer-header {
+        padding: 1.1rem 1.25rem;
+        border-bottom: 1px solid #ede9ff;
+        background: #faf8ff;
+        display: flex; align-items: center; justify-content: space-between;
+        flex-shrink: 0;
+    }
+    .cd-drawer-title {
+        font-size: 0.9rem; font-weight: 800; color: #2d2460;
+        display: flex; align-items: center; gap: 0.5rem;
+    }
+    .cd-drawer-title i { color: #7c3aed; }
+    .cd-drawer-body { padding: 1.25rem; overflow-y: auto; flex: 1; }
+
+    /* ── Students panel (left column) ──────────────── */
+    .cd-students-panel .cd-panel-header { flex-wrap: wrap; gap: 0.5rem; }
+    .cd-students-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .cd-empty-row td > .cd-empty { padding: 1.2rem 0; }
+
+    /* ── Two-Column Layout ────────────────────────────────── */
+    .cd-body { display: grid; grid-template-columns: 1fr 300px; gap: 1.25rem; align-items: start; }
+    @media (max-width: 1100px) { .cd-body { grid-template-columns: 1fr; } }
+
+    /* ── Info btn ─────────────────────────────────── */
+    .cd-info-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px; border-radius: 0.65rem;
+        background: #fff; border: 1px solid #ddd6fe; color: #7c3aed;
+        cursor: pointer; transition: all 0.15s; font-size: 0.9rem;
+        text-decoration: none;
+    }
+    .cd-info-btn:hover { background: #f5f3ff; border-color: #c4b5fd; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15); }
+
+    /* ── Section Card (uniform for all panels) ─────────────── */
+    .cd-panel {
+        background: #fff;
+        border: 1px solid #ece8ff;
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(88, 70, 160, 0.06);
+    }
+    .cd-panel-header {
+        padding: 0.9rem 1.2rem;
+        border-bottom: 1px solid #ede9ff;
+        background: #faf8ff;
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .cd-panel-title {
+        font-size: 0.85rem; font-weight: 700; color: #2d2460;
+        margin: 0; display: flex; align-items: center; gap: 0.5rem;
+        letter-spacing: 0.01em;
+    }
+    .cd-panel-title i { color: #7c3aed; font-size: 0.95rem; }
+    .cd-panel-body { padding: 1rem 1.2rem; }
+
+    /* ── Subject Grid ──────────────────────────────────────── */
+    .cd-subject-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.9rem; }
+    .cd-subject-card {
+        border: 1px solid #ede9ff; border-radius: 0.9rem;
+        padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;
+        transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+        cursor: pointer;
+    }
+    .cd-subject-card:hover {
+        border-color: #c4b5fd; box-shadow: 0 8px 24px rgba(92, 28, 185, 0.1);
+        transform: translateY(-2px);
+    }
+    .cd-subject-card-top { display: flex; align-items: flex-start; gap: 0.75rem; }
+    .cd-subject-icon {
+        width: 38px; height: 38px; flex-shrink: 0;
+        border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #5b21b6);
+        display: flex; align-items: center; justify-content: center; color: #fff;
+        box-shadow: 0 6px 14px rgba(92, 28, 185, 0.2);
+    }
+    .cd-subject-name { font-size: 0.9rem; font-weight: 700; color: #1f2233; line-height: 1.3; margin: 0 0 0.3rem; }
+    .cd-subject-code-chip {
+        display: inline-flex; align-items: center;
+        background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 999px;
+        color: #6d28d9; font-size: 0.7rem; font-weight: 700;
+        padding: 0.18rem 0.55rem;
+    }
+    .cd-subject-teacher {
+        font-size: 0.72rem; color: #8b85aa; margin-top: 0.2rem;
+        display: flex; align-items: center; gap: 0.3rem;
+    }
+    .cd-subject-teacher-dot {
+        width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    }
+    .cd-subject-teacher-dot.assigned { background: #22c55e; }
+    .cd-subject-teacher-dot.unassigned { background: #d1d5db; }
+    .cd-subject-link {
+        font-size: 0.8rem; font-weight: 700; color: #7c3aed; text-decoration: none;
+        display: flex; align-items: center; gap: 4px; margin-top: auto;
+        padding-top: 0.5rem; border-top: 1px solid #f3eeff;
+    }
+    .cd-subject-link:hover { color: #4c1d95; }
+    .cd-subject-link:hover i { transform: translate(1px, -1px); }
+    .cd-subject-link i { transition: transform 0.15s; }
+
+    /* ── Teacher Assignment Panel ────────────────────────────── */
+    .cd-assign-form { display: flex; flex-direction: column; gap: 0.9rem; }
+    .cd-assign-row { display: flex; flex-direction: column; gap: 0.3rem; }
+    .cd-assign-label { font-size: 0.73rem; font-weight: 700; color: #7c3aed; text-transform: uppercase; letter-spacing: 0.06em; }
+    .cd-assign-sub-label { font-size: 0.7rem; color: #9895b5; margin-bottom: 0.25rem; }
+
+    /* ── Class Info Grid ────────────────────────────────────── */
+    .cd-info-grid { display: grid; gap: 0.75rem; }
+    .cd-info-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        padding: 0.7rem 0.85rem; border-radius: 0.75rem;
+        background: #faf8ff; border: 1px solid #ede9ff;
+    }
+    .cd-info-label { font-size: 0.72rem; font-weight: 700; color: #9895b5; text-transform: uppercase; letter-spacing: 0.06em; }
+    .cd-info-chip {
+        display: inline-flex; align-items: center;
+        background: linear-gradient(135deg, #ede9fe, #f5f3ff);
+        border: 1px solid #ddd6fe; border-radius: 999px;
+        color: #5b21b6; font-size: 0.78rem; font-weight: 700;
+        padding: 0.22rem 0.65rem;
+    }
+    .cd-info-text { font-size: 0.85rem; font-weight: 600; color: #2d2460; }
+    .cd-capacity-display { display: flex; align-items: center; gap: 0.3rem; }
+    .cd-capacity-current { font-size: 1rem; font-weight: 800; color: #7c3aed; }
+    .cd-capacity-sep { font-size: 0.8rem; color: #c4b5fd; }
+    .cd-capacity-max { font-size: 0.85rem; font-weight: 600; color: #9895b5; }
+    .cd-status-active { background: #ecfdf3; color: #027a48; border: 1px solid #abefc6; border-radius: 999px; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; }
+    .cd-status-inactive { background: #f2f4f7; color: #667085; border: 1px solid #d0d5dd; border-radius: 999px; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; }
+
+    /* ── Student List ───────────────────────────────────────── */
+    .cd-student-table { width: 100%; border-collapse: collapse; }
+    .cd-student-table th { font-size: 0.7rem; font-weight: 700; color: #9895b5; text-transform: uppercase; letter-spacing: 0.07em; padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid #ede9ff; }
+    .cd-student-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid #f5f2ff; font-size: 0.82rem; color: #2d2460; vertical-align: middle; }
+    .cd-student-table tr:last-child td { border-bottom: none; }
+    .cd-student-table tr:hover td { background: #faf8ff; }
+    .cd-student-roll { font-weight: 700; color: #7c3aed; font-size: 0.78rem; }
+    .cd-empty { text-align: center; padding: 2rem 1rem; color: #b0a8cc; font-size: 0.85rem; }
+    .cd-empty i { display: block; font-size: 1.75rem; margin-bottom: 0.5rem; }
+
+    /* ── Bulk Import ───────────────────────────────────────── */
+    .cd-import-note { font-size: 0.75rem; color: #9895b5; margin-bottom: 0.6rem; line-height: 1.5; }
+
+    /* ── Buttons ────────────────────────────────────────────── */
+    .cd-btn { border-radius: 0.65rem; font-size: 0.8rem; font-weight: 700; padding: 0.5rem 0.9rem; display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid; transition: all 0.15s; cursor: pointer; text-decoration: none; }
+    .cd-btn svg, .cd-btn i { font-size: 0.85rem; }
+    .cd-btn-primary { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    .cd-btn-primary:hover { background: #6d28d9; border-color: #6d28d9; color: #fff; box-shadow: 0 6px 16px rgba(92, 28, 185, 0.25); }
+    .cd-btn-outline { background: #fff; border-color: #ddd6fe; color: #6d28d9; }
+    .cd-btn-outline:hover { background: #f5f3ff; border-color: #c4b5fd; color: #5b21b6; }
+    .cd-btn-danger-outline { background: #fff; border-color: #fecaca; color: #dc2626; }
+    .cd-btn-danger-outline:hover { background: #fef2f2; border-color: #fca5a5; }
+    .cd-btn-success { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .cd-btn-success:hover { background: #15803d; box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25); }
+    .cd-btn-ghost { background: transparent; border-color: transparent; color: #9895b5; padding: 0.4rem; border-radius: 0.5rem; }
+    .cd-btn-ghost:hover { background: #f5f2ff; color: #7c3aed; }
+    .cd-btn-full { width: 100%; justify-content: center; }
+
+    /* ── Icon button (inline) ──────────────────────────────── */
+    .cd-icon-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 28px; height: 28px; border-radius: 0.5rem;
+        background: transparent; border: 1px solid #ede9ff; color: #9895b5;
+        transition: all 0.15s; cursor: pointer; flex-shrink: 0;
+    }
+    .cd-icon-btn:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+
+    /* ── Utility ──────────────────────────────────────────── */
+    .cd-count-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 20px; height: 20px; padding: 0 0.35rem;
+        background: #ede9fe; border-radius: 999px;
+        font-size: 0.7rem; font-weight: 700; color: #7c3aed;
+    }
+</style>
+
+<div class="cd-root">
+
+    <!-- ── Hero Header ─────────────────────────────────── -->
+    <div class="cd-hero">
+        <div class="cd-hero-left">
+            <div class="cd-hero-badge">
+                <i class="bi bi-collection"></i>
+            </div>
+            <div class="cd-hero-meta">
+                <h1 class="cd-hero-code" th:text="${classRoom.code}">SE1801</h1>
+                <p class="cd-hero-sub">
+                    <th:block th:if="${classRoom.semester != null}" th:text="${classRoom.semester.value}">Semester 1</th:block>
+                    <th:block th:if="${classRoom.semester == null}">No semester</th:block>
+                    &nbsp;&middot;&nbsp;
+                    <span th:text="${classRoom.subjects.size()}">0</span> subjects
+                    &nbsp;&middot;&nbsp;
+                    <span th:text="${classRoom.students.size()}">0</span> students
+                </p>
+            </div>
+        </div>
+        <div class="cd-hero-right">
+            <a th:href="@{/training/classes}" class="cd-btn cd-btn-outline">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <a th:href="@{/training/classes/edit/{id}(id=${classRoom.id})}" class="cd-btn cd-btn-outline">
+                <i class="bi bi-pencil"></i> Edit Class
+            </a>
+            <button type="button" class="cd-info-btn" onclick="openClassInfo()" title="Class Info">
+                <i class="bi bi-info-circle"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ── Two-Column Body ─────────────────────────────── -->
+    <div class="cd-body">
+
+        <!-- LEFT: Subjects + Students ───────────────── -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+
+            <!-- Subjects Grid ──────────────────────── -->
+            <div class="cd-panel">
+                <div class="cd-panel-header">
+                    <h3 class="cd-panel-title">
+                        <i class="bi bi-book"></i> Subjects
+                        <span class="cd-count-badge" th:text="${classRoom.subjects.size()}">0</span>
+                    </h3>
+                </div>
+                <div class="cd-panel-body">
+                    <div class="cd-subject-grid" th:if="${!classRoom.subjects.isEmpty()}">
+                        <div class="cd-subject-card" th:each="sub : ${classRoom.subjects}">
+                            <div class="cd-subject-card-top">
+                                <div class="cd-subject-icon">
+                                    <i class="bi bi-book"></i>
+                                </div>
+                                <div style="min-width:0;">
+                                    <p class="cd-subject-name" th:text="${sub.name}">Subject Name</p>
+                                    <span class="cd-subject-code-chip" th:text="${sub.code}">CODE</span>
+                                    <div class="cd-subject-teacher">
+                                        <span class="cd-subject-teacher-dot"
+                                              th:classappend="${(subjectTeacherIdMap != null and subjectTeacherIdMap.containsKey(sub.id) and subjectTeacherIdMap.get(sub.id) != null) ? 'assigned' : 'unassigned'}"></span>
+                                        <th:block th:if="${subjectTeacherIdMap != null and subjectTeacherIdMap.containsKey(sub.id) and subjectTeacherIdMap.get(sub.id) != null}">Teacher assigned</th:block>
+                                        <th:block th:if="${!(subjectTeacherIdMap != null and subjectTeacherIdMap.containsKey(sub.id) and subjectTeacherIdMap.get(sub.id) != null)}">No teacher yet</th:block>
+                                    </div>
+                                </div>
+                            </div>
+                            <a th:href="@{/training/classes/{cid}/subjects/{sid}/lessons(cid=${classRoom.id}, sid=${sub.id})}"
+                               class="cd-subject-link">
+                                View lessons <i class="bi bi-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="cd-empty" th:if="${classRoom.subjects.isEmpty()}">
+                        <i class="bi bi-book"></i>
+                        No subjects assigned to this class yet.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Students Panel ─────────────────────── -->
+            <div class="cd-panel cd-students-panel">
+                <div class="cd-panel-header">
+                    <h3 class="cd-panel-title">
+                        <i class="bi bi-people"></i> Students
+                        <span class="cd-count-badge" th:text="${classRoom.students.size()}">0</span>
+                    </h3>
+                    <div class="cd-students-actions">
+                        <a th:href="@{/training/classes/{id}/students/import/template(id=${classRoom.id})}"
+                           class="cd-btn cd-btn-outline" style="font-size:0.75rem;padding:0.35rem 0.7rem; color: #16a34a; border-color: #16a34a;">
+                            <i class="bi bi-file-earmark-excel"></i> Template
+                        </a>
+                        <button class="cd-btn cd-btn-outline" style="font-size:0.75rem;padding:0.35rem 0.7rem;"
+                                data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                            <i class="bi bi-person-plus"></i> Add
+                        </button>
+                        <button class="cd-btn cd-btn-success" style="font-size:0.75rem;padding:0.35rem 0.7rem;"
+                                data-bs-toggle="modal" data-bs-target="#bulkImportModal">
+                            <i class="bi bi-upload"></i> Import
+                        </button>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="cd-student-table" th:if="${!classRoom.students.isEmpty()}">
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Name</th>
+                                <th style="width:36px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="student : ${classRoom.students}">
+                                <td><span class="cd-student-roll" th:text="${student.rollNumber ?: '—'}">HE180001</span></td>
+                                <td th:text="${student.fullName}">Nguyen Van A</td>
+                                <td style="text-align:right;">
+                                    <button type="button" class="cd-icon-btn"
+                                            th:onclick="'confirmRemoval(' + ${classRoom.id} + ', ' + ${student.id} + ')'"
+                                            title="Remove student">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="cd-empty" th:if="${classRoom.students.isEmpty()}" style="padding:1.5rem;">
+                        <i class="bi bi-people"></i>
+                        No students enrolled yet.
+                    </div>
+                </div>
+            </div>
+        </div><!-- /left column -->
+
+        <!-- RIGHT: Utility Sidebar ─────────────────── -->
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+
+            <!-- Subject Teachers ───────────────────── -->
+            <div class="cd-panel" th:if="${!classRoom.subjects.isEmpty()}">
+                <div class="cd-panel-header">
+                    <h3 class="cd-panel-title"><i class="bi bi-person-badge"></i> Subject Teachers</h3>
+                </div>
+                <div class="cd-panel-body">
+                    <form th:action="@{/training/classes/{id}/subject-teachers(id=${classRoom.id})}" method="post" class="cd-assign-form">
+                        <div th:each="sub : ${classRoom.subjects}" class="cd-assign-row">
+                            <div class="cd-assign-sub-label" th:text="${sub.code + ' — ' + sub.name}">CODE — Subject Name</div>
+                            <select class="form-select form-select-sm" th:name="${'teacherForSubject_' + sub.id}">
+                                <option value="">— Not assigned —</option>
+                                <option th:each="t : ${teachers}"
+                                        th:value="${t.id}"
+                                        th:selected="${subjectTeacherIdMap != null and subjectTeacherIdMap.get(sub.id) != null and subjectTeacherIdMap.get(sub.id) == t.id}"
+                                        th:text="${t.fullName + (t.rollNumber != null ? ' (' + t.rollNumber + ')' : '')}">Teacher</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="cd-btn cd-btn-primary cd-btn-full" style="margin-top: 0.25rem;">
+                            <i class="bi bi-save"></i> Save Teacher
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div><!-- /right sidebar -->
+    </div><!-- /cd-body -->
+</div><!-- /cd-root -->
+
+<!-- ── Class Info Drawer ──────────────────────────────── -->
+<div class="cd-drawer-overlay" id="classInfoOverlay" onclick="closeClassInfo()"></div>
+<div class="cd-drawer" id="classInfoDrawer">
+    <div class="cd-drawer-header">
+        <span class="cd-drawer-title">
+            <i class="bi bi-collection"></i>
+            <span th:text="${classRoom.code}">SE1801</span>
+        </span>
+        <button type="button" class="cd-btn cd-btn-ghost" onclick="closeClassInfo()" style="padding:0.3rem 0.5rem;">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+    <div class="cd-drawer-body">
+        <div class="cd-info-grid">
+            <div class="cd-info-row">
+                <span class="cd-info-label">Semester</span>
+                <span class="cd-info-text" th:text="${classRoom.semester != null ? classRoom.semester.value : 'N/A'}">Semester 1</span>
+            </div>
+            <div class="cd-info-row">
+                <span class="cd-info-label">Status</span>
+                <span th:if="${classRoom.status}" class="cd-status-active">Active</span>
+                <span th:unless="${classRoom.status}" class="cd-status-inactive">Inactive</span>
+            </div>
+            <div class="cd-info-row">
+                <span class="cd-info-label">Capacity</span>
+                <div class="cd-capacity-display">
+                    <span class="cd-capacity-current" th:text="${classRoom.students.size()}">0</span>
+                    <span class="cd-capacity-sep">/</span>
+                    <span class="cd-capacity-max" th:text="${classRoom.capacity}">30</span>
+                </div>
+            </div>
+            <div class="cd-info-row">
+                <span class="cd-info-label">Subjects</span>
+                <span class="cd-info-text" th:text="${classRoom.subjects.size()}">0</span>
+            </div>
+            <div class="cd-info-row">
+                <span class="cd-info-label">Students</span>
+                <span class="cd-info-text" th:text="${classRoom.students.size()}">0</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:1rem; border:none; box-shadow: 0 24px 64px rgba(76, 29, 149, 0.2);">
+            <div class="modal-header" style="border-bottom: 1px solid #ede9ff; background: #faf8ff; border-radius: 1rem 1rem 0 0; padding: 1rem 1.25rem;">
+                <h5 class="modal-title" style="font-weight:700; color:#2d2460; font-size:0.95rem; display:flex; align-items:center; gap:0.5rem;">
+                    <i class="bi bi-person-plus" style="color:#7c3aed;"></i> Add Student
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/training/classes/{id}/students/add(id=${classRoom.id})}" method="post">
+                <div class="modal-body" style="padding: 1.25rem;">
+                    <label class="form-label" style="font-size:0.78rem; font-weight:700; color:#9895b5; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.4rem;">Roll Number</label>
+                    <input type="text" name="rollNumber" class="form-control" placeholder="e.g. HE180001" required style="border-radius:0.65rem; border-color:#ddd6fe; padding:0.6rem 0.85rem;">
+                    <div class="form-text" style="font-size:0.75rem; color:#b0a8cc; margin-top:0.35rem;">Enter the exact roll number to assign the student.</div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #ede9ff; padding: 0.85rem 1.25rem; display:flex; gap:0.6rem; justify-content:flex-end;">
+                    <button type="button" class="cd-btn cd-btn-outline" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="cd-btn cd-btn-primary">Assign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<form id="removeForm" method="post" style="display:none;"></form>
+
+<!-- Bulk Import Modal -->
+<div class="modal fade" id="bulkImportModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:1rem; border:none; box-shadow: 0 24px 64px rgba(76, 29, 149, 0.2);">
+            <div class="modal-header" style="border-bottom: 1px solid #ede9ff; background: #faf8ff; border-radius: 1rem 1rem 0 0; padding: 1rem 1.25rem;">
+                <h5 class="modal-title" style="font-weight:700; color:#2d2460; font-size:0.95rem; display:flex; align-items:center; gap:0.5rem;">
+                    <i class="bi bi-file-earmark-excel" style="color:#16a34a;"></i> Bulk Import Students
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/training/classes/{id}/students/import(id=${classRoom.id})}" method="post" enctype="multipart/form-data">
+                <div class="modal-body" style="padding: 1.25rem;">
+                    <p class="cd-import-note" style="margin-bottom:0.85rem;">Upload an Excel (.xlsx) file with roll numbers in the first column.</p>
+                    <div style="margin-bottom: 1rem;">
+                        <a th:href="@{/training/classes/{id}/students/import/template(id=${classRoom.id})}"
+                           style="font-size: 0.78rem; color: #7c3aed; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem;">
+                            <i class="bi bi-download"></i> Download Template
+                        </a>
+                    </div>
+                    <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required
+                           style="border-radius:0.65rem; border-color:#ddd6fe; padding:0.6rem 0.85rem;">
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #ede9ff; padding: 0.85rem 1.25rem; display:flex; gap:0.6rem; justify-content:flex-end;">
+                    <button type="button" class="cd-btn cd-btn-outline" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="cd-btn cd-btn-success"><i class="bi bi-upload"></i> Import</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function confirmRemoval(classId, studentId) {
+        const confirmed = await appConfirm({
+            title: 'Remove student',
+            message: 'Remove this student from the class?',
+            confirmText: 'Remove',
+            confirmClass: 'cd-btn cd-btn-danger-outline'
+        });
+        if (!confirmed) return;
+        const form = document.getElementById('removeForm');
+        form.action = '/training/classes/' + classId + '/students/remove/' + studentId;
+        form.submit();
+    }
+
+    function openClassInfo() {
+        document.getElementById('classInfoDrawer').classList.add('is-open');
+        document.getElementById('classInfoOverlay').classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeClassInfo() {
+        document.getElementById('classInfoDrawer').classList.remove('is-open');
+        document.getElementById('classInfoOverlay').classList.remove('is-open');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeClassInfo();
+    });
+</script>
+</div>
+</body>
+</html>

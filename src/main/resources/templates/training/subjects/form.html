@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Subject Details')}">
+
+<body>
+    <div th:fragment="content">
+        <style>
+            .subject-form-card {
+                border: 1px solid #e8e3fb;
+                border-radius: 1rem;
+                box-shadow: 0 10px 30px rgba(100, 94, 140, 0.08);
+            }
+
+            .subject-form-muted {
+                color: #7f8398;
+            }
+
+            .subject-form-input {
+                border-radius: 0.8rem;
+                border: 1px solid #ddd6fe;
+                min-height: 46px;
+            }
+
+            .subject-form-input:focus {
+                border-color: #8b5cf6;
+                box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.15);
+            }
+        </style>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1" th:text="${subject.id == null ? 'New Subject' : 'Edit Subject'}"></h2>
+                <p class="subject-form-muted mb-0">Create a subject with a unique ID so it can be managed consistently.
+                </p>
+            </div>
+            <a th:href="@{/training/subjects}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+        </div>
+
+        <div class="card subject-form-card">
+            <div class="card-body">
+                <form th:action="@{/training/subjects}" th:object="${subject}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Subject ID <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{code}" class="form-control subject-form-input text-uppercase"
+                                th:classappend="${#fields.hasErrors('code')} ? ' is-invalid' : ''"
+                                placeholder="e.g. SE101" required />
+                            <div class="text-danger small" th:if="${#fields.hasErrors('code')}" th:errors="*{code}">
+                            </div>
+                            <div class="form-text">Letters, numbers, hyphens, and underscores only.</div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Name <span class="text-danger">*</span></label>
+                            <input type="text" th:field="*{name}" class="form-control subject-form-input"
+                                th:classappend="${#fields.hasErrors('name')} ? ' is-invalid' : ''"
+                                placeholder="Subject name" required />
+                            <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea th:field="*{description}" class="form-control subject-form-input" rows="3"
+                            placeholder="Subject description..." maxlength="2000"></textarea>
+                        <div class="form-text" style="color:#64748b;">Maximum 2000 characters.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" th:field="*{status}" id="statusSwitch" />
+                            <label class="form-check-label" for="statusSwitch">Active</label>
+                        </div>
+                        <div class="form-text text-muted small mt-1">
+                            Turning this off is a <strong>soft deactivate</strong>: classes that already use this subject keep it until staff remove it from each class. New class assignments only list active subjects.
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Save Subject</button>
+                        <a th:href="@{/training/subjects}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

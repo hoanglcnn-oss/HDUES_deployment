@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Manage Class')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .st-page { background: #f3f1fb; border-radius: 1rem; padding: 1.25rem; border: 1px solid #ece8ff; }
+        .st-breadcrumb { font-size: 0.82rem; color: #8b8fa7; margin-bottom: 0.35rem; }
+        .st-title { font-size: 1.7rem; font-weight: 700; color: #1f2233; margin-bottom: 0.15rem; }
+        .st-subtitle { color: #7f8398; margin-bottom: 0; }
+        .st-card { border: 1px solid #e8e3fb; border-radius: 0.95rem; background: #fff; box-shadow: 0 8px 24px rgba(100, 94, 140, 0.08); }
+        .st-label { font-size: 0.82rem; color: #8f93ac; font-weight: 600; margin-bottom: 0.45rem; }
+        .st-input, .st-select { border-radius: 0.65rem; border: 1px solid #dfd8f7; box-shadow: none; }
+        .st-form-error {
+            display: flex;
+            gap: 0.85rem;
+            align-items: flex-start;
+            padding: 0.95rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.9rem;
+            border: 1px solid #fecdd3;
+            background: linear-gradient(135deg, #fff1f2, #fff7f7);
+            color: #9f1239;
+        }
+        .st-form-error__icon {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.7rem;
+            background: #ffe4e6;
+            color: #be123c;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .st-form-error__title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin: 0 0 0.2rem;
+            color: #881337;
+        }
+        .st-form-error__list {
+            margin: 0;
+            padding-left: 1rem;
+            color: #9f1239;
+            font-size: 0.9rem;
+        }
+    </style>
+
+    <div class="st-page">
+        <div class="mb-4">
+            <div class="st-breadcrumb">Home / Training / Classes</div>
+            <h2 class="st-title" th:text="${classRoom.id == null ? 'Create Class' : 'Edit Class'}"></h2>
+            <p class="st-subtitle">Configure class details, subjects and semester. Subject teachers are assigned per subject in Class Details after the class is saved.</p>
+        </div>
+
+        <div class="st-card p-4">
+            <form th:action="@{/training/classes}" th:object="${classRoom}" method="post" class="needs-validation">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="st-form-error" th:if="${#fields.hasGlobalErrors()}">
+                    <div class="st-form-error__icon">
+                        <i class="bi bi-exclamation-octagon"></i>
+                    </div>
+                    <div>
+                        <p class="st-form-error__title">Please review the form</p>
+                        <ul class="st-form-error__list">
+                            <li th:each="error : ${#fields.globalErrors()}" th:text="${error}"></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="st-label">Class Code <span class="text-danger">*</span></label>
+                        <input type="text" th:field="*{code}" class="form-control st-input"
+                               th:classappend="${#fields.hasErrors('code')} ? 'is-invalid' : ''"
+                               placeholder="e.g. SE1501" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="st-label">Capacity <span class="text-danger">*</span></label>
+                        <input type="number" th:field="*{capacity}" class="form-control st-input"
+                               th:classappend="${#fields.hasErrors('capacity')} ? 'is-invalid' : ''"
+                               min="1" required>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('capacity')}" th:errors="*{capacity}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="st-label">Subjects <span class="text-danger">*</span></label>
+                    <select name="subjectIds" id="subjectIds" class="form-select st-select select2" multiple>
+                        <option th:each="sub : ${subjects}"
+                                th:value="${sub.id}"
+                                th:text="${sub.code + ' - ' + sub.name}"
+                                th:selected="${classRoom.subjects != null && classRoom.subjects.contains(sub)}">
+                        </option>
+                    </select>
+                    <div class="form-text text-muted small mt-1">
+                        Only <strong>active</strong> subjects can be newly added. If a subject becomes inactive later, it stays on this class until you remove it here (nothing is removed automatically when the subject is deactivated).
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="st-label">Semester <span class="text-danger">*</span></label>
+                        <select th:field="*{semester}" class="form-select st-select select2">
+                            <option value="">Select Semester</option>
+                            <option th:each="sem : ${semesters}" th:value="${sem.id}" th:text="${sem.value}"></option>
+                        </select>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" th:field="*{status}" id="statusSwitch">
+                        <label class="form-check-label" for="statusSwitch">Active Status</label>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="${classRoom.id != null} ? @{/training/classes/{id}(id=${classRoom.id})} : @{/training/classes}"
+                       class="btn-soft text-decoration-none">Cancel</a>
+                    <button type="submit" class="btn-purple">Save Class</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

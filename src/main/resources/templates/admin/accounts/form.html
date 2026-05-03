@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Add Account')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .acc-page {
+            background: #f3f1fb;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            border: 1px solid #ece8ff;
+        }
+        .acc-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: #1f2233;
+        }
+        .acc-subtitle {
+            color: #7f8398;
+            margin-bottom: 0;
+        }
+        .acc-form-card {
+            border: 1px solid #e8e3fb;
+            border-radius: 0.95rem;
+            box-shadow: 0 8px 24px rgba(100, 94, 140, 0.08);
+            overflow: hidden;
+        }
+        .acc-input {
+            border-radius: 0.65rem;
+            border: 1px solid #dfd8f7;
+            box-shadow: none;
+        }
+    </style>
+
+    <div class="acc-page">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h2 class="acc-title">Add New Account</h2>
+                <p class="acc-subtitle">Create a new local-login account with the Admin role.</p>
+            </div>
+
+            <form class="card acc-form-card" th:action="@{/admin/accounts}" method="post">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input class="form-control acc-input" type="text" name="username" placeholder="Enter an alphanumeric username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <input class="form-control acc-input" type="password" name="password" placeholder="Create a secure password" required minlength="6">
+                    </div>
+
+                    <input type="hidden" name="roleId" th:value="${localAccountRoleId}">
+                    <p class="text-muted small mb-0">This account will be created with the <strong>Admin</strong> role.</p>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-end">
+                    <button class="btn-purple" type="submit">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    </div>
+</div>
+</body>
+</html>
+

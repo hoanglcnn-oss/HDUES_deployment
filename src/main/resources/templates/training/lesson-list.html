@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Manage Lessons')}">
+<body>
+<div th:fragment="content">
+
+    <style>
+        .ml-page { background: #f3f1fb; border-radius: 1rem; padding: 1.5rem; border: 1px solid #ece8ff; }
+        .ml-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+        .ml-title { font-size: 1.6rem; font-weight: 700; color: #1f2233; margin: 0; }
+        .ml-subtitle { font-size: 0.85rem; color: #7f8398; margin: 0.2rem 0 0; }
+        .ml-btn-primary { display: inline-flex; align-items: center; gap: 0.4rem; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; border: none; border-radius: 0.6rem; padding: 0.55rem 1.1rem; font-size: 0.85rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: opacity 0.15s, transform 0.15s; }
+        .ml-btn-primary:hover { opacity: 0.88; color: #fff; transform: translateY(-1px); }
+        .ml-btn-primary:disabled, .ml-btn-primary.disabled { opacity: 0.45; cursor: not-allowed; transform: none; pointer-events: none; }
+        .ml-btn-secondary { display: inline-flex; align-items: center; gap: 0.35rem; background: #fff; color: #475569; border: 1px solid #e2e8f0; border-radius: 0.6rem; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.15s; }
+        .ml-btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; color: #1f2233; }
+        .ml-btn-danger { display: inline-flex; align-items: center; gap: 0.35rem; background: #fff; color: #dc2626; border: 1px solid #fecaca; border-radius: 0.6rem; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.15s; }
+        .ml-btn-danger:hover { background: #fef2f2; border-color: #dc2626; }
+        .ml-btn-icon { display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #64748b; border: 1px solid #e2e8f0; border-radius: 0.5rem; width: 32px; height: 32px; padding: 0; cursor: pointer; transition: all 0.15s; text-decoration: none; }
+        .ml-btn-icon:hover { background: #f1f5f9; border-color: #7c3aed; color: #7c3aed; }
+        .ml-btn-icon.danger:hover { background: #fef2f2; border-color: #dc2626; color: #dc2626; }
+        .ml-filter-bar { background: #fff; border-radius: 0.875rem; padding: 1rem 1.25rem; border: 1px solid #ece8ff; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .ml-filter-label { font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; margin: 0; white-space: nowrap; }
+        .ml-select { border: 1px solid #e2e8f0; border-radius: 0.6rem; padding: 0.5rem 0.85rem; font-size: 0.875rem; color: #1f2233; background: #fff; min-width: 260px; cursor: pointer; transition: border-color 0.15s; }
+        .ml-select:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12); }
+        .ml-accordion-card { background: #fff; border: 1px solid #e8e3fb; border-radius: 0.875rem; overflow: hidden; margin-bottom: 0.85rem; box-shadow: 0 2px 8px rgba(100, 94, 140, 0.07); }
+        .ml-accordion-header { padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: #fff; border-bottom: 1px solid transparent; transition: background 0.15s; }
+        .ml-accordion-header:hover { background: #faf9ff; }
+        .ml-accordion-card.open .ml-accordion-header { border-bottom-color: #f1f0fb; background: #faf9ff; }
+        .ml-lesson-title { font-weight: 700; font-size: 0.95rem; color: #1f2233; margin: 0 0 0.2rem; }
+        .ml-lesson-meta { font-size: 0.78rem; color: #64748b; margin: 0; }
+        .ml-badge { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 1rem; margin-right: 0.3rem; }
+        .ml-badge-active { background: #ede9fe; color: #7c3aed; }
+        .ml-badge-inactive { background: #f1f5f9; color: #64748b; }
+        .ml-badge-official { background: #dbeafe; color: #1d4ed8; }
+        .ml-accordion-body { padding: 1.25rem; border-top: 1px solid #f1f0fb; display: none; }
+        .ml-accordion-card.open .ml-accordion-body { display: block; }
+        .ml-section-label { font-size: 0.72rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 0.6rem; }
+        .ml-item-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.8rem; background: #f8fafc; border-radius: 0.5rem; margin-bottom: 0.4rem; border: 1px solid #f1f5f9; }
+        .ml-item-icon { width: 28px; height: 28px; border-radius: 0.4rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ml-item-icon.doc { background: #ede9fe; color: #7c3aed; }
+        .ml-item-icon.video { background: #dbeafe; color: #2563eb; }
+        .ml-item-icon.quiz { background: #dcfce7; color: #16a34a; }
+        .ml-item-name { flex: 1; font-size: 0.84rem; font-weight: 500; color: #334155; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ml-item-link { font-size: 0.78rem; font-weight: 600; color: #7c3aed; text-decoration: none; white-space: nowrap; margin-left: 0.25rem; }
+        .ml-item-link:hover { text-decoration: underline; }
+        .ml-item-actions { display: flex; gap: 0.3rem; margin-left: auto; }
+        .ml-actions-row { display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 0.75rem; border-top: 1px solid #f1f0fb; margin-top: 0.75rem; align-items: center; }
+        .ml-empty { text-align: center; padding: 3rem 1rem; color: #64748b; border: 2px dashed #e2e8f0; border-radius: 0.875rem; background: #fafafa; }
+        .ml-empty svg { width: 48px; height: 48px; color: #cbd5e1; margin-bottom: 0.75rem; }
+        .ml-empty h5 { font-size: 1rem; color: #475569; margin-bottom: 0.35rem; }
+        .ml-empty p { font-size: 0.82rem; color: #94a3b8; margin: 0; }
+        .ml-order-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #ede9fe; color: #7c3aed; font-size: 0.7rem; font-weight: 700; margin-right: 0.5rem; flex-shrink: 0; }
+        .ml-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 1050; align-items: center; justify-content: center; padding: 1rem; }
+        .ml-modal-overlay.show { display: flex; }
+        .ml-modal { background: #fff; border-radius: 1rem; width: 100%; max-width: 520px; box-shadow: 0 25px 50px rgba(15,23,42,0.25); overflow: hidden; }
+        .ml-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.25rem; border-bottom: 1px solid #f1f5f9; background: linear-gradient(135deg, #f5f3ff, #ede9fe); }
+        .ml-modal-header h5 { font-size: 1rem; font-weight: 700; color: #1f2233; margin: 0; }
+        .ml-modal-body { padding: 1.25rem; }
+        .ml-modal-footer { padding: 1rem 1.25rem; border-top: 1px solid #f1f5f9; display: flex; justify-content: flex-end; gap: 0.6rem; }
+        .ml-form-label { font-size: 0.78rem; font-weight: 600; color: #475569; margin-bottom: 0.35rem; display: block; }
+        .ml-form-input { width: 100%; border: 1px solid #e2e8f0; border-radius: 0.6rem; padding: 0.5rem 0.85rem; font-size: 0.875rem; color: #1f2233; transition: border-color 0.15s; }
+        .ml-form-input:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+        .ml-form-hint { font-size: 0.72rem; color: #94a3b8; margin-top: 0.25rem; }
+        .ml-or-divider { display: flex; align-items: center; gap: 0.75rem; margin: 0.75rem 0; color: #94a3b8; font-size: 0.78rem; }
+        .ml-or-divider::before, .ml-or-divider::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+        .ml-upload-box { border: 2px dashed #ddd6fe; border-radius: 0.6rem; padding: 1.25rem; text-align: center; cursor: pointer; transition: border-color 0.15s; background: #faf9ff; }
+        .ml-upload-box:hover { border-color: #7c3aed; }
+        .ml-upload-box input[type=file] { display: none; }
+        #fileNameDisplay { font-size: 0.78rem; color: #7c3aed; margin-top: 0.4rem; display: none; }
+    </style>
+
+    <div class="ml-page">
+
+        <!-- Header -->
+        <div class="ml-header">
+            <div>
+                <h2 class="ml-title">Manage Lessons</h2>
+                <p class="ml-subtitle">Select a subject to view and manage its lessons</p>
+            </div>
+            <a th:href="@{/training/manage-lessons/new(subjectId=${selectedSubjectId})}"
+               class="ml-btn-primary"
+               th:classappend="${selectedSubjectId == null} ? 'disabled' : ''"
+               th:attr="aria-disabled=${selectedSubjectId != null ? null : 'true'}">
+                <i class="bi bi-plus-circle"></i> Add New Lesson
+            </a>
+        </div>
+
+        <!-- Subject Filter -->
+        <div class="ml-filter-bar">
+            <span class="ml-filter-label">Subject</span>
+            <select class="ml-select" id="subjectSelect" onchange="if(this.value) window.location.href='/training/manage-lessons?subjectId=' + this.value + window.location.hash">
+                <option value="">-- Select a Subject --</option>
+                <option th:each="s : ${subjects}"
+                        th:value="${s.id}"
+                        th:text="${s.code} + ' — ' + ${s.name}"
+                        th:selected="${selectedSubjectId != null and selectedSubjectId == s.id}">
+                </option>
+            </select>
+            <th:block th:if="${selectedSubjectId != null}">
+                <a th:href="@{/training/manage-lessons}" class="ml-btn-secondary">
+                    <i class="bi bi-x-circle"></i> Clear
+                </a>
+            </th:block>
+        </div>
+
+        <th:block th:if="${selectedSubjectId != null}">
+
+            <!-- Subject context bar -->
+<div style="margin-bottom:1rem;padding:0.75rem 1rem;background:linear-gradient(135deg,#f5f3ff,#ede9fe);border-radius:0.75rem;border:1px solid #ddd6fe;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+        <span style="font-size:0.82rem;font-weight:600;color:#7c3aed;"><i class="bi bi-book"></i> Managing lessons for:</span>
+        <span style="font-size:0.9rem;font-weight:700;color:#1f2233;margin-left:0.4rem;"
+              th:text="${subject.code} + ' — ' + ${subject.name}"></span>
+    </div>
+</div>
+            
+
+            <div th:if="${lessons == null or lessons.isEmpty()}" class="ml-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
+                </svg>
+                <h5>No lessons yet</h5>
+                <p>Add your first lesson to get started.</p>
+                <a th:href="@{/training/manage-lessons/new(subjectId=${selectedSubjectId})}" class="ml-btn-primary" style="margin-top:0.5rem;">
+                    <i class="bi bi-plus-circle"></i> Add First Lesson
+                </a>
+            </div>
+
+            <th:block th:if="${not #lists.isEmpty(lessons)}">
+                <div th:each="lesson, lessonStat : ${lessons}" class="ml-accordion-card">
+
+                    <div class="ml-accordion-header" onclick="this.parentElement.classList.toggle('open')">
+                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                            <span class="ml-order-badge" th:text="${lesson.lessonOrder}">1</span>
+                            <div>
+                                <p class="ml-lesson-title" th:text="${lesson.title}">Lesson Title</p>
+                                <p class="ml-lesson-meta">
+                                    <span th:class="${lesson.status ? 'ml-badge ml-badge-active' : 'ml-badge ml-badge-inactive'}"
+                                          th:text="${lesson.status ? 'Active' : 'Inactive'}">Status</span>
+                                </p>
+                            </div>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24"
+                             stroke-width="2" stroke="currentColor" style="color:#94a3b8;flex-shrink:0;" class="chevron">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                        </svg>
+                    </div>
+
+                    <div class="ml-accordion-body">
+
+                        <th:block th:if="${lesson.description != null and not lesson.description.isEmpty()}">
+                            <p style="font-size:0.83rem;color:#64748b;margin-bottom:1rem;padding:0.6rem 0.8rem;background:#f8fafc;border-radius:0.5rem;border-left:3px solid #7c3aed;"
+                               th:text="${lesson.description}"></p>
+                        </th:block>
+
+                        <!-- Actions -->
+                        <div class="ml-actions-row">
+                            <a th:href="@{/training/manage-lessons/{id}/edit(id=${lesson.id})}" class="ml-btn-secondary">
+                                <i class="bi bi-pencil"></i> Edit Lesson
+                            </a>
+                            <th:block th:if="${lessonStat.last}">
+                                <form th:action="@{/training/manage-lessons/{id}/delete(id=${lesson.id},subjectId=${selectedSubjectId})}"
+                                      method="post" style="display:inline;margin-left:auto;"
+                                      data-confirm="Delete this lesson and all of its materials?"
+                                      data-confirm-title="Delete lesson"
+                                      data-confirm-text="Delete">
+                                    <button type="submit" class="ml-btn-danger"><i class="bi bi-trash"></i> Delete</button>
+                                </form>
+                            </th:block>
+                            <span th:unless="${lessonStat.last}"
+                                  style="margin-left:auto;font-size:0.78rem;color:#94a3b8;font-weight:600;">
+                                Only the newest lesson can be deleted
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+
+        </th:block>
+
+        <th:block th:if="${selectedSubjectId == null}">
+            <div class="ml-empty" style="margin-top:0.5rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                </svg>
+                <h5>Select a Subject</h5>
+                <p>Choose a subject from the dropdown above to view and manage its lessons.</p>
+            </div>
+        </th:block>
+
+    </div>
+
+</div>
+</body>
+</html>

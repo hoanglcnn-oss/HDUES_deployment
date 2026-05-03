@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'User Management')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .um-page {
+            background: #f3f1fb;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            border: 1px solid #ece8ff;
+        }
+        .um-breadcrumb {
+            font-size: 0.82rem;
+            color: #8b8fa7;
+            margin-bottom: 0.35rem;
+        }
+        .um-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #1f2233;
+            margin-bottom: 0.15rem;
+        }
+        .um-subtitle {
+            color: #7f8398;
+            margin-bottom: 0;
+        }
+        .um-filter-card, .um-table-card {
+            border: 1px solid #e8e3fb;
+            border-radius: 0.95rem;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(100, 94, 140, 0.08);
+        }
+        .um-filter-card {
+            padding: 1rem;
+        }
+        .um-filter-label {
+            font-size: 0.78rem;
+            color: #8f93ac;
+            font-weight: 600;
+            margin-bottom: 0.45rem;
+        }
+        .um-input, .um-select {
+            border-radius: 0.65rem;
+            border: 1px solid #dfd8f7;
+            box-shadow: none;
+        }
+        .um-table {
+            margin-bottom: 0;
+        }
+        .um-table thead th {
+            background: #f6f4fd;
+            color: #868ba2;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #e8e3fb;
+            font-weight: 700;
+            padding: 0.9rem 1rem;
+        }
+        .um-table tbody td {
+            border-bottom: 1px solid #efebfb;
+            padding: 0.95rem 1rem;
+            vertical-align: middle;
+        }
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+        .avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #ece7ff;
+            color: #5631b8;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .user-name {
+            font-weight: 600;
+            color: #2f3348;
+            margin: 0;
+        }
+        .cell-muted {
+            font-size: 0.88rem;
+            color: #5c6178;
+        }
+        .badge-active {
+            background: #e6f9ee;
+            color: #1d8751;
+            border-radius: 999px;
+            padding: 0.34rem 0.68rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .badge-inactive {
+            background: #eef0f5;
+            color: #636987;
+            border-radius: 999px;
+            padding: 0.34rem 0.68rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .icon-btn {
+            border: 1px solid #e3dcfa;
+            background: #fff;
+            border-radius: 0.5rem;
+            width: 31px;
+            height: 31px;
+            color: #7e8198;
+        }
+        .um-footer {
+            padding: 0.85rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .um-pagination .page-link {
+            border: 1px solid #e6dffc;
+            color: #6a5cae;
+            border-radius: 0.6rem;
+            margin: 0 0.16rem;
+            min-width: 30px;
+            text-align: center;
+        }
+        .um-pagination .page-item:first-child .page-link,
+        .um-pagination .page-item:last-child .page-link {
+            border-radius: 0.6rem;
+            padding-inline: 0.75rem;
+            font-weight: 600;
+        }
+        .um-pagination .page-item.active .page-link {
+            background: #6d28d9;
+            border-color: #6d28d9;
+            color: #fff;
+        }
+
+    </style>
+
+    <div class="um-page">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <div class="um-breadcrumb">Home / Users</div>
+            <h2 class="um-title">Users</h2>
+            <p class="um-subtitle">Manage student, lecturer, and staff accounts across the LMS.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn-soft" th:if="${showAddLocalAccount}" data-bs-toggle="modal" data-bs-target="#newAccountModal">
+                <i class="bi bi-person-plus"></i> Add Account
+            </button>
+            <button class="btn-soft" data-bs-toggle="modal" data-bs-target="#importModal">
+                <i class="bi bi-upload"></i> Import Excel
+            </button>
+            <button class="btn-purple" data-bs-toggle="modal" data-bs-target="#newUserModal">
+                <i class="bi bi-plus-circle"></i> New User
+            </button>
+        </div>
+    </div>
+
+    <div class="um-filter-card mb-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="um-filter-label">Show Entries</label>
+                    <select class="form-select um-select" name="size"
+                            onchange="const p = new URLSearchParams(window.location.search); p.set('size', this.value); p.set('page','0'); window.location.search = p.toString();">
+                        <option th:selected="${pageSize == 10}" value="10">10</option>
+                        <option th:selected="${pageSize == 25}" value="25">25</option>
+                        <option th:selected="${pageSize == 50}" value="50">50</option>
+                        <option th:selected="${pageSize == 100}" value="100">100</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="um-filter-label">Role Page</label>
+                    <select class="form-select um-select" onchange="if(this.value){window.location.href=this.value;}">
+                        <option th:each="r : ${allowedRoles}"
+                                th:value="@{/training-department/usermanagement/{roleKey}(roleKey=${r.pageRoleKey})}"
+                                th:selected="${r.pageRoleKey == roleContext.pageRoleKey}"
+                                th:text="${r.roleLabel}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-7">
+                    <label class="um-filter-label">Search</label>
+                    <form th:action="@{/training-department/usermanagement/{roleKey}(roleKey=${roleContext.pageRoleKey})}" method="get" class="row g-2">
+                        <div class="col-md-10">
+                            <input type="text"
+                                   class="form-control um-input"
+                                   name="search"
+                                   placeholder="Search users..."
+                                   th:value="${search}">
+                            <input type="hidden" name="size" th:value="${pageSize}">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn-soft w-100" type="submit">Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+    </div>
+
+    <div class="um-table-card">
+        <div class="table-responsive">
+            <table class="table table-hover um-table">
+                <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th th:if="${roleContext.pageRoleKey == 'students' or roleContext.pageRoleKey == 'teachers'}">Roll Number</th>
+                    <th th:if="${roleContext.pageRoleKey == 'teachers'}">Department</th>
+                    <th>Status</th>
+                    <th class="text-end">Manage</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td>
+                        <div class="user-cell">
+                            <span class="avatar-circle" th:text="${#strings.substring(u.fullName,0,1)}">A</span>
+                            <div class="user-name" th:text="${u.fullName}">Full Name</div>
+                        </div>
+                    </td>
+                    <td class="cell-muted" th:text="${u.email}">email@domain</td>
+                    <td th:if="${roleContext.pageRoleKey == 'students' or roleContext.pageRoleKey == 'teachers'}"
+                        class="cell-muted"
+                        th:text="${u.rollNumber != null and !#strings.isEmpty(u.rollNumber) ? u.rollNumber : '—'}">—</td>
+                    <td th:if="${roleContext.pageRoleKey == 'teachers'}"
+                        class="cell-muted"
+                        th:text="${u.department != null ? u.department.value : '—'}">—</td>
+                    <td>
+                        <span th:if="${u.status}" class="badge-active">Active</span>
+                        <span th:unless="${u.status}" class="badge-inactive">Inactive</span>
+                    </td>
+                    <td class="text-end">
+                        <button class="icon-btn"
+                                type="button"
+                                data-bs-toggle="modal"
+                                th:attr="data-bs-target=${'#editModal-' + u.id}"
+                                title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(users)}">
+                    <td class="text-center text-muted py-4"
+                        th:colspan="${roleContext.pageRoleKey == 'teachers' ? 6 : (roleContext.pageRoleKey == 'students' ? 5 : 4)}">No users found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="um-footer" th:if="${totalPages > 0}">
+            <div class="text-muted small">
+                Showing page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span> -
+                <span th:text="${totalElements}"></span> entries
+            </div>
+            <ul class="pagination pagination-sm mb-0 um-pagination">
+                <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/training-department/usermanagement/{roleKey}(roleKey=${roleContext.pageRoleKey},page=${currentPage-1},size=${pageSize},search=${search})}">Prev</a>
+                </li>
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${i == currentPage ? 'active' : ''}">
+                    <a class="page-link"
+                       th:href="@{/training-department/usermanagement/{roleKey}(roleKey=${roleContext.pageRoleKey},page=${i},size=${pageSize},search=${search})}"
+                       th:text="${i+1}"></a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage >= totalPages - 1 ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/training-department/usermanagement/{roleKey}(roleKey=${roleContext.pageRoleKey},page=${currentPage+1},size=${pageSize},search=${search})}">Next</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    </div>
+
+<!-- New User Modal -->
+<div class="modal fade" id="newUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" th:action="@{/training-department/usermanagement/{roleKey}/new(roleKey=${roleContext.pageRoleKey})}" method="post">
+            <div class="modal-header">
+                <h5 class="modal-title">New User - <span th:text="${roleContext.roleLabel}"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" name="fullName" required>
+                </div>
+                <div class="mb-3"
+                     th:if="${roleContext.pageRoleKey == 'teachers' or roleContext.pageRoleKey == 'students'}">
+                    <label class="form-label">Roll Number</label>
+                    <input type="text" class="form-control" name="rollNumber" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" required>
+                </div>
+                <div class="mb-3" th:if="${roleContext.pageRoleKey == 'teachers'}">
+                    <label class="form-label">Department</label>
+                    <select class="form-select um-select" name="departmentId">
+                        <option value="">— Not set —</option>
+                        <option th:each="d : ${departments}" th:value="${d.settingId}" th:text="${d.value}">Dept</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- New Account Modal: admins tab → Admin role; training-departments tab → Training Department role -->
+<div class="modal fade" id="newAccountModal" tabindex="-1" aria-hidden="true" th:if="${showAddLocalAccount}">
+    <div class="modal-dialog">
+        <form class="modal-content" th:action="@{/training-department/usermanagement/{roleKey}/local-account(roleKey=${roleContext.pageRoleKey})}" method="post">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Account (Local login) — <span th:text="${roleContext.roleLabel}">Role</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" name="redirectTo" th:value="@{/training-department/usermanagement/{roleKey}(roleKey=${roleContext.pageRoleKey},page=${currentPage},size=${pageSize},search=${search})}">
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input class="form-control um-input" type="text" name="username" placeholder="Enter an alphanumeric username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input class="form-control um-input" type="password" name="password" placeholder="Create a secure password" required minlength="6">
+                </div>
+
+                <p class="text-muted small mb-0">
+                    Role is set from this page: accounts created here receive the <strong th:text="${roleContext.roleLabel}">Role</strong> role.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Create Account</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" th:action="@{/training-department/usermanagement/{roleKey}/import(roleKey=${roleContext.pageRoleKey})}" method="post" enctype="multipart/form-data">
+            <div class="modal-header">
+                <h5 class="modal-title">Import Excel - <span th:text="${roleContext.roleLabel}"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <a th:href="@{/training-department/usermanagement/{roleKey}/template(roleKey=${roleContext.pageRoleKey})}"
+                       class="btn btn-outline-primary w-100 mb-3" download>
+                        <i class="bi bi-download me-1"></i> Download Template File
+                    </a>
+                </div>
+                <p class="text-muted small mb-2" th:if="${roleContext.pageRoleKey == 'students'}">
+                    Expected columns: Full Name | Roll Number | Email (row 1 is header).
+                </p>
+                <p class="text-muted small mb-2" th:if="${roleContext.pageRoleKey == 'teachers'}">
+                    Expected columns: Full Name | Roll Number | Email | Department (department name must match Settings; leave empty if not set; row 1 is header).
+                </p>
+                <p class="text-muted small mb-2"
+                   th:if="${roleContext.pageRoleKey == 'admins' or roleContext.pageRoleKey == 'training-departments'}">
+                    Expected columns: Full Name | Email (row 1 is header).
+                </p>
+                <input type="file" class="form-control" name="file" accept=".xlsx,.xls" required>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" type="submit">Import</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modals -->
+<div th:each="u : ${users}">
+    <div class="modal fade" th:id="${'editModal-' + u.id}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content" th:action="@{/training-department/usermanagement/{roleKey}/{id}/edit(roleKey=${roleContext.pageRoleKey},id=${u.id})}" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control" name="fullName" th:value="${u.fullName}" required>
+                    </div>
+                    <div class="mb-3"
+                         th:if="${roleContext.pageRoleKey == 'teachers' or roleContext.pageRoleKey == 'students'}">
+                        <label class="form-label">Roll Number</label>
+                        <input type="text" class="form-control" name="rollNumber" th:value="${u.rollNumber}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" th:value="${u.email}" required>
+                    </div>
+                    <div class="mb-3" th:if="${roleContext.pageRoleKey == 'teachers'}">
+                        <label class="form-label">Department</label>
+                        <select class="form-select um-select" name="departmentId">
+                            <option value="" th:selected="${u.department == null}">— Not set —</option>
+                            <option th:each="d : ${departments}"
+                                    th:value="${d.settingId}"
+                                    th:text="${d.value}"
+                                    th:selected="${u.department != null and u.department.settingId == d.settingId}">Dept</option>
+                        </select>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="deactivate" th:id="${'deactive-switch-' + u.id}" th:checked="${!u.status}">
+                        <label class="form-check-label" th:for="${'deactive-switch-' + u.id}">Disable account</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+
+</body>
+</html>
+

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Lesson Details')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .ld-shell { background: #f4f2ff; border-radius: 1rem; border: none; padding: 0; overflow: hidden; }
+        .ld-topbar {
+            position: sticky; top: 0; z-index: 10;
+            background: linear-gradient(135deg, #261b5f 0%, #5b21b6 100%);
+            color: #fff;
+            padding: 0.9rem 1.1rem;
+            box-shadow: 0 10px 26px rgba(76, 29, 149, 0.18);
+        }
+        .ld-topbar-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+        .ld-topbar-actions { display:flex; align-items:center; gap:0.5rem; flex-shrink:0; }
+        .ld-crumb { font-size: 0.85rem; color: rgba(255,255,255,0.85); display:flex; align-items:center; gap:0.45rem; }
+        .ld-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 0.25rem 0 0; }
+        .ld-sub { font-size: 0.92rem; opacity: 0.92; margin: 0.15rem 0 0; }
+        .ld-back {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            border: 1px solid rgba(255,255,255,0.35); color: #fff; border-radius: 0.75rem;
+            padding: 0.45rem 0.95rem; font-size: 0.92rem; font-weight: 700; text-decoration: none;
+            background: rgba(255,255,255,0.04);
+        }
+        .ld-back:hover { background: rgba(255,255,255,0.18); color:#fff; }
+
+        .ld-grid { display:grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - 120px); }
+
+        .ld-main { padding: 1rem; }
+        .ld-player-card{
+            background:#0b1020;
+            border-radius:1rem;
+            overflow:hidden;
+            border:1px solid rgba(124,58,237,0.25);
+            box-shadow:0 18px 40px rgba(15,23,42,0.18);
+        }
+        .ld-player-top { padding:0.85rem 1rem; background: rgba(255,255,255,0.06); color:#fff; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; }
+        .ld-player-title { font-weight:900; font-size:0.98rem; margin:0; }
+        .ld-player-actions { display:flex; gap:0.5rem; flex-wrap:wrap; }
+        .ld-pill {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.35rem 0.65rem; border-radius:999px;
+            font-size:0.78rem; font-weight:800; text-decoration:none;
+            background: rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.22);
+            cursor: pointer;
+        }
+        .ld-pill:hover { background: rgba(255,255,255,0.18); color:#fff; }
+        .ld-pill:focus { outline: none; box-shadow: 0 0 0 3px rgba(124,58,237,0.25); }
+        .ld-iframe-wrap { position:relative; width:100%; aspect-ratio: 16/9; background:#0b1020; }
+        .ld-iframe-wrap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+        .ld-player-empty{
+            padding: 2.2rem 1.2rem; color: rgba(255,255,255,0.9);
+            display:flex; align-items:center; justify-content:center; text-align:center;
+        }
+
+        .ld-tabs { margin-top: 1rem; background:#fff; border-radius: 1rem; border:1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); overflow:hidden; }
+        .ld-tabs .nav { padding: 0.35rem 0.6rem 0; border-bottom: 1px solid #eef2f7; }
+        .ld-tabs .nav-link{
+            border: none; border-bottom: 3px solid transparent; border-radius:0.75rem 0.75rem 0 0;
+            font-weight:900; font-size:0.9rem; color:#475467;
+            padding:0.75rem 0.85rem;
+            background:transparent;
+        }
+        .ld-tabs .nav-link.active { color:#7c3aed; border-bottom-color:#7c3aed; background:#faf9ff; }
+        .ld-pane { padding: 1rem 1.05rem 1.05rem; }
+        .ld-section-title { font-size:0.74rem; font-weight:900; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.75rem; }
+        .ld-description { color:#475467; font-size:0.98rem; line-height:1.8; white-space:pre-line; }
+
+        .ld-item { display:flex; align-items:flex-start; gap:0.75rem; padding: 0.9rem 0; border-bottom:1px solid #eef2f7; }
+        .ld-item:last-child { border-bottom:none; padding-bottom:0; }
+        .ld-icon {
+            width: 2.15rem; height: 2.15rem; border-radius: 0.7rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #f3edff; color: #7c3aed; flex-shrink: 0;
+        }
+        .ld-item-title { font-weight:900; color:#111827; font-size:0.98rem; margin-bottom:0.2rem; }
+        .ld-item-meta { color:#667085; font-size:0.9rem; margin-bottom:0.35rem; }
+        .ld-actions { display:flex; gap:0.5rem; flex-wrap:wrap; }
+        .ld-btn{
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.45rem 0.85rem; border-radius:0.65rem;
+            font-size:0.88rem; font-weight:900; text-decoration:none;
+            border:1px solid transparent;
+        }
+        .ld-btn-primary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color:#fff; }
+        .ld-btn-primary:hover { color:#fff; opacity:0.92; }
+        .ld-btn-soft { background:#fff; color:#111827; border-color:#ddd6fe; }
+        .ld-btn-soft:hover { background:#faf9ff; }
+        .ld-empty { color:#667085; font-size:0.98rem; }
+
+        .ld-form-card {
+            background:#fff; border-radius:1rem; border:1px solid #e2e8f0; box-shadow:0 2px 6px rgba(15,23,42,0.04);
+            padding: 1.05rem 1.05rem; margin-top:0.95rem;
+        }
+        .ld-label { display:block; font-size:0.84rem; font-weight:900; color:#475467; margin-bottom:0.35rem; }
+        .ld-input {
+            width:100%; border:1px solid #d0d5dd; border-radius:0.8rem; padding:0.75rem 0.9rem;
+            font-size:0.95rem; color:#111827; background:#fff;
+        }
+        .ld-input:focus { outline:none; border-color:#7c3aed; box-shadow:0 0 0 3px rgba(124,58,237,0.12); }
+        .ld-submission-box { margin-top:0.8rem; padding:0.9rem 1rem; border-radius:0.85rem; background:#faf9ff; border:1px solid #ece8ff; }
+        .ld-submission-meta { font-size:0.9rem; color:#667085; line-height:1.7; }
+        .ld-badge {
+            display:inline-flex; align-items:center; gap:0.35rem; background:#ede9fe; color:#5b21b6; border-radius:999px;
+            padding:0.28rem 0.7rem; font-size:0.82rem; font-weight:900;
+        }
+        .ld-warning { margin-top:0.8rem; padding:0.9rem 1rem; border-radius:0.85rem; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; font-size:0.92rem; line-height:1.7; }
+
+        /* Student assignments — compact cards + modal submit */
+        .st-assign-sub { font-size:0.88rem; color:#667085; margin:0; max-width:52rem; line-height:1.5; }
+        .st-assign-list { display:flex; flex-direction:column; gap:1rem; margin-top:0.75rem; }
+        .st-card {
+            background:#fff; border:1px solid #e8e4ff; border-radius:1rem;
+            box-shadow:0 4px 14px rgba(91, 33, 182, 0.06);
+            padding:1rem 1.1rem 1.05rem;
+            transition: box-shadow 0.15s, border-color 0.15s;
+        }
+        .st-card:hover { border-color:#ddd6fe; box-shadow:0 8px 22px rgba(91, 33, 182, 0.1); }
+        .st-card-top { display:flex; gap:0.85rem; align-items:flex-start; flex-wrap:wrap; }
+        .st-card-icon {
+            width:2.5rem; height:2.5rem; border-radius:0.85rem;
+            display:flex; align-items:center; justify-content:center;
+            background:linear-gradient(145deg,#ede9fe,#f5f3ff); color:#6d28d9; flex-shrink:0;
+            font-size:1.15rem;
+        }
+        .st-card-main { flex:1; min-width:0; }
+        .st-card-title { font-size:1.02rem; font-weight:900; color:#111827; margin:0 0 0.35rem; line-height:1.35; }
+        .st-card-meta { font-size:0.86rem; color:#667085; display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem 0.65rem; }
+        .st-meta-dot { opacity:0.45; }
+        .st-card-badges { display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; justify-content:flex-end; }
+        .st-pill {
+            display:inline-flex; align-items:center; gap:0.3rem; padding:0.28rem 0.65rem; border-radius:999px;
+            font-size:0.74rem; font-weight:800; letter-spacing:0.02em; white-space:nowrap;
+        }
+        .st-pill-open { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
+        .st-pill-due { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
+        .st-pill-resubmit { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+        .st-pill-done { background:#f3e8ff; color:#6b21a8; border:1px solid #e9d5ff; }
+        .st-pill-closed { background:#f3f4f6; color:#4b5563; border:1px solid #e5e7eb; }
+        .st-pill-late { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+        .st-card-desc {
+            font-size:0.92rem; color:#475467; line-height:1.65; margin:0.65rem 0 0;
+            display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient: vertical; overflow:hidden;
+        }
+        .st-card-foot { margin-top:0.9rem; display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; justify-content:space-between; }
+        .st-card-actions { display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center; }
+        .st-btn-submit {
+            display:inline-flex; align-items:center; gap:0.4rem;
+            padding:0.5rem 1rem; border-radius:0.75rem; font-size:0.88rem; font-weight:800;
+            border:none; background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff;
+            box-shadow:0 4px 12px rgba(109,40,217,0.25);
+        }
+        .st-btn-submit:hover { color:#fff; filter:brightness(1.05); }
+        .st-alert-inline {
+            font-size:0.86rem; color:#9a3412; background:#fffbeb; border:1px solid #fde68a;
+            border-radius:0.75rem; padding:0.55rem 0.75rem; line-height:1.5; margin-top:0.65rem;
+        }
+        .st-sub-details { width:100%; margin-top:0.5rem; border:1px solid #e8e4ff; border-radius:0.85rem; background:#faf9ff; }
+        .st-sub-details > summary {
+            cursor:pointer; list-style:none; font-size:0.84rem; font-weight:800; color:#5b21b6;
+            padding:0.65rem 0.85rem; user-select:none;
+        }
+        .st-sub-details > summary::-webkit-details-marker { display:none; }
+        .st-sub-details > summary::after { content:'▸'; float:right; transition:transform 0.15s; }
+        .st-sub-details[open] > summary::after { transform:rotate(90deg); }
+        .st-sub-body { padding:0 0.85rem 0.85rem; border-top:1px solid #ede9fe; }
+        .st-sub-row { font-size:0.88rem; color:#475467; line-height:1.65; }
+        .st-grade-pill {
+            display:inline-flex; align-items:center; gap:0.25rem; margin-top:0.45rem;
+            padding:0.25rem 0.6rem; border-radius:999px; font-size:0.8rem; font-weight:800;
+            background:#ede9fe; color:#5b21b6;
+        }
+        .st-modal-hint { font-size:0.86rem; color:#667085; margin-bottom:0.75rem; }
+
+        @media (max-width: 992px) {
+            .ld-grid { grid-template-columns: 1fr; }
+            .ld-sidebar { border-right:none; border-bottom:1px solid #ece8ff; }
+        }
+    </style>
+
+    <div class="ld-shell">
+        <div class="ld-topbar">
+            <div class="ld-topbar-row">
+                <div>
+                    <div class="ld-crumb">
+                        <span>Home</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span>Classes</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span th:text="${classRoom.code}">Class</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span style="color:#fff;font-weight:800;">Lesson</span>
+                    </div>
+                    <div class="ld-title" th:text="${lesson.title}">Lesson Title</div>
+                    <div class="ld-sub" th:text="${(selectedSubject != null ? selectedSubject.name : (lesson.subject != null ? lesson.subject.name : 'General')) + ' · ' + classRoom.code}">
+                        Subject · Class
+                    </div>
+                </div>
+                <div class="ld-topbar-actions">
+                    <button class="ld-pill" type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#ldLessonOffcanvas"
+                            aria-controls="ldLessonOffcanvas">
+                        <i class="bi bi-list-ul"></i> Course Content
+                    </button>
+                    <a th:href="${selectedSubject != null} ? @{/student/classes/{classId}/subjects/{subjectId}(classId=${classRoom.id}, subjectId=${selectedSubject.id})} : @{/student/classes/{id}(id=${classRoom.id})}"
+                       class="ld-back">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="ld-grid">
+            <main class="ld-main">
+                <div class="ld-player-card">
+                    <div class="ld-player-top">
+                        <p class="ld-player-title">
+                            <i class="bi bi-play-circle" style="margin-right:0.35rem;"></i>
+                            <span>Lesson overview</span>
+                        </p>
+                        <div class="ld-player-actions">
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-description">
+                                <i class="bi bi-card-text"></i> Overview
+                            </button>
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-materials">
+                                <i class="bi bi-paperclip"></i> Materials
+                            </button>
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-assignments">
+                                <i class="bi bi-clipboard"></i> Assignments
+                            </button>
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-quizzes">
+                                <i class="bi bi-list-check"></i> Quizzes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ld-tabs" id="ldTabs">
+                    <div class="tab-content">
+                        <div class="tab-pane show active" id="ld-description" role="tabpanel">
+                            <div class="ld-pane">
+                                <div class="ld-section-title">About this lesson</div>
+                                <div class="ld-player-card" style="margin-bottom:1rem;">
+                                    <div class="ld-iframe-wrap" th:if="${overviewVideoUrl != null}">
+                                        <iframe id="ldVideoPlayer"
+                                                th:attr="data-video-url=${overviewVideoUrl}"
+                                                title="Lesson overview video"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                allowfullscreen></iframe>
+                                    </div>
+                                    <div class="ld-player-empty" th:if="${overviewVideoUrl == null}">
+                                        <div style="max-width:560px;">
+                                            <div style="font-weight:900;font-size:1.05rem;margin-bottom:0.35rem;">No video for this lesson</div>
+                                            <div style="opacity:0.9;">You can read the lesson description below or open materials in the Materials tab.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ld-description"
+                                     th:text="${lesson.description != null && !lesson.description.isBlank() ? lesson.description : 'No lesson description yet.'}">
+                                    Lesson description
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="ld-materials" role="tabpanel">
+                            <div class="ld-pane">
+                                <div class="ld-section-title">Materials</div>
+                                <div th:if="${materials != null and !materials.isEmpty()}">
+                                    <div class="ld-item" th:each="material : ${materials}">
+                                        <div class="ld-icon">
+                                            <i class="bi" th:classappend="${material.videoUrl != null ? 'bi-youtube' : 'bi-file-earmark-arrow-down'}"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="ld-item-title"
+                                                 th:text="${material.fileName != null and !material.fileName.isBlank() ? material.fileName : (material.fileUrl != null ? #strings.substringAfterLast(material.fileUrl, '/') : 'YouTube Video')}">
+                                                Material title
+                                            </div>
+                                            <div class="ld-item-meta" th:text="${material.classRoom == null ? 'Official material' : 'Teacher extra material'}">type</div>
+                                            <div class="ld-actions">
+                                                <a class="ld-btn ld-btn-soft"
+                                                   th:if="${material.videoUrl != null}"
+                                                   th:href="@{${material.videoUrl}}"
+                                                   target="_blank">
+                                                    <i class="bi bi-box-arrow-up-right"></i> Open YouTube
+                                                </a>
+                                                <a class="ld-btn ld-btn-primary"
+                                                   th:if="${material.fileUrl != null}"
+                                                   th:href="@{${material.fileUrl}}"
+                                                   download>
+                                                    <i class="bi bi-download"></i> Download
+                                                </a>
+                                                <a class="ld-btn ld-btn-soft"
+                                                   th:if="${material.fileUrl != null}"
+                                                   th:href="@{${material.fileUrl}}"
+                                                   target="_blank">
+                                                    <i class="bi bi-eye"></i> Open
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ld-empty" th:if="${materials == null or materials.isEmpty()}">No materials available for this lesson.</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="ld-assignments" role="tabpanel">
+                            <div class="ld-pane">
+                                <div class="st-assign-head">
+                                    <div class="ld-section-title" style="margin-bottom:0.35rem;">Assignments</div>
+                                    <p class="st-assign-sub">
+                                        Each card shows the assignment and your status. Click <strong>Submit work</strong> to pick a <code>.doc</code> or <code>.docx</code> file in the dialog — cleaner than a long form embedded in the page.
+                                    </p>
+                                </div>
+                                <div th:if="${assignments != null and !assignments.isEmpty()}">
+                                    <div class="st-assign-list">
+                                        <article class="st-card"
+                                                 th:each="assignment : ${assignments}"
+                                                 th:with="submission=${submissionByAssignmentId != null ? submissionByAssignmentId[assignment.assignmentId] : null},
+                                                          canSubmit=${canSubmitByAssignmentId != null and canSubmitByAssignmentId[assignment.assignmentId]},
+                                                          isResubmit=${resubmitAllowedByAssignmentId != null and resubmitAllowedByAssignmentId[assignment.assignmentId]},
+                                                          dueSoon=${dueSoonByAssignmentId != null and dueSoonByAssignmentId[assignment.assignmentId]},
+                                                          notice=${submitNoticeByAssignmentId != null ? submitNoticeByAssignmentId[assignment.assignmentId] : null}">
+                                            <div class="st-card-top">
+                                                <div class="st-card-icon"><i class="bi bi-journal-text"></i></div>
+                                                <div class="st-card-main">
+                                                    <h3 class="st-card-title" th:text="${assignment.title}">Title</h3>
+                                                    <div class="st-card-meta">
+                                                        <span th:if="${assignment.deadline != null}">
+                                                            <i class="bi bi-clock"></i>
+                                                            <span th:text="${#temporals.format(assignment.deadline, 'dd/MM/yyyy HH:mm')}">deadline</span>
+                                                        </span>
+                                                        <span th:if="${assignment.deadline == null}"><i class="bi bi-calendar-x"></i> No deadline</span>
+                                                        <span th:if="${assignment.maxScore != null}" class="st-meta-dot">·</span>
+                                                        <span th:if="${assignment.maxScore != null}" th:text="|Max ${assignment.maxScore} pts|">Max</span>
+                                                    </div>
+                                                </div>
+                                                <div class="st-card-badges">
+                                                    <span class="st-pill st-pill-resubmit" th:if="${canSubmit and isResubmit}"><i class="bi bi-arrow-repeat"></i> Resubmit</span>
+                                                    <span class="st-pill st-pill-due" th:if="${canSubmit and !isResubmit and dueSoon}"><i class="bi bi-hourglass-split"></i> Due soon</span>
+                                                    <span class="st-pill st-pill-open" th:if="${canSubmit and !isResubmit and !dueSoon}"><i class="bi bi-unlock"></i> Open</span>
+                                                    <span class="st-pill st-pill-done" th:if="${submission != null and !canSubmit and !isResubmit}"><i class="bi bi-check2-circle"></i> Turned in</span>
+                                                    <span class="st-pill st-pill-late" th:if="${submission == null and !canSubmit}"><i class="bi bi-slash-circle"></i> Overdue</span>
+                                                </div>
+                                            </div>
+
+                                            <p class="st-card-desc"
+                                               th:text="${assignment.description != null && !assignment.description.isBlank() ? assignment.description : 'No description for this assignment.'}">
+                                                Description
+                                            </p>
+
+                                            <div class="st-alert-inline" th:if="${notice != null}" th:text="${notice}">Notice</div>
+
+                                            <div class="st-card-foot">
+                                                <div class="st-card-actions">
+                                                    <button type="button"
+                                                            class="st-btn-submit"
+                                                            th:if="${canSubmit and assignment.assignmentId != null}"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#stStudentSubmitModal"
+                                                            th:data-submit-url="@{/student/classes/{classId}/lessons/{lessonId}/assignments/{assignmentId}/submit(classId=${classRoom.id}, lessonId=${lesson.id}, assignmentId=${assignment.assignmentId})}"
+                                                            th:data-assign-title="${assignment.title}"
+                                                            th:data-submit-label="${submitModalFooterLabelByAssignmentId[assignment.assignmentId]}">
+                                                        <i class="bi bi-cloud-upload"></i>
+                                                        <span th:text="${submitCardButtonLabelByAssignmentId[assignment.assignmentId]}">Submit work</span>
+                                                    </button>
+                                                    <span class="st-grade-pill" th:if="${submission != null and submission.grade != null}"
+                                                          th:text="${'Grade: ' + submission.grade + (assignment.maxScore != null ? '/' + assignment.maxScore : '/10')}">Grade</span>
+                                                </div>
+                                            </div>
+
+                                            <details class="st-sub-details" th:if="${submission != null}">
+                                                <summary>Submission &amp; feedback</summary>
+                                                <div class="st-sub-body">
+                                                    <div class="st-sub-row">
+                                                        <strong>File:</strong>
+                                                        <span th:text="${submission.fileName != null ? submission.fileName : 'Uploaded file'}">file.docx</span>
+                                                    </div>
+                                                    <div class="st-sub-row" th:if="${submission.submittedAt != null}">
+                                                        <strong>Submitted:</strong>
+                                                        <span th:text="${#temporals.format(submission.submittedAt, 'dd/MM/yyyy HH:mm')}">time</span>
+                                                    </div>
+                                                    <div class="st-card-actions" style="margin-top:0.65rem;">
+                                                        <a class="ld-btn ld-btn-soft" th:if="${submission.filePath != null}" th:href="@{${submission.filePath}}" target="_blank">
+                                                            <i class="bi bi-eye"></i> Open
+                                                        </a>
+                                                        <a class="ld-btn ld-btn-soft" th:if="${submission.filePath != null}" th:href="@{${submission.filePath}}" download>
+                                                            <i class="bi bi-download"></i> Download
+                                                        </a>
+                                                    </div>
+                                                    <div class="st-sub-row" style="margin-top:0.65rem;" th:if="${submission.feedback != null and !submission.feedback.isBlank()}">
+                                                        <strong>Teacher feedback</strong>
+                                                        <div class="ld-description" style="font-size:0.92rem; margin-top:0.25rem; white-space:pre-line;" th:text="${submission.feedback}">Feedback</div>
+                                                    </div>
+                                                </div>
+                                            </details>
+                                        </article>
+                                    </div>
+                                </div>
+
+                                <!-- Single upload modal: action set from the clicked assignment -->
+                                <div class="modal fade" id="stStudentSubmitModal" tabindex="-1" aria-labelledby="stStudentSubmitModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content" style="border-radius:1rem;border:1px solid #e8e4ff;">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h5 class="modal-title fw-bold" id="stStudentSubmitModalLabel">Submit assignment</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body pt-0">
+                                                <p class="st-modal-hint mb-0">Only <strong>.doc</strong> or <strong>.docx</strong> files are accepted.</p>
+                                                <form id="stStudentSubmitForm" method="post" enctype="multipart/form-data" action="#">
+                                                    <input th:if="${selectedSubject != null}" type="hidden" name="subjectId" th:value="${selectedSubject.id}" />
+                                                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                                    <label class="ld-label" for="stStudentSubmitFile">Choose file</label>
+                                                    <input id="stStudentSubmitFile" class="ld-input" type="file" name="file" accept=".doc,.docx" required />
+                                                    <div class="d-flex justify-content-end gap-2 mt-3 pt-1">
+                                                        <button type="button" class="btn btn-light rounded-3 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn rounded-3 fw-bold text-white" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border:none;">
+                                                            <i class="bi bi-upload me-1"></i>
+                                                            <span id="stSubmitBtnLabel">Submit file</span>
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="ld-empty" th:if="${assignments == null or assignments.isEmpty()}">No assignments have been added for this lesson yet.</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="ld-quizzes" role="tabpanel">
+                            <div class="ld-pane">
+                                <div class="ld-section-title">Quizzes</div>
+                                <div th:if="${quizzes != null and !quizzes.isEmpty()}">
+                                    <div class="ld-item"
+                                         th:each="quiz : ${quizzes}"
+                                         th:with="isCompleted=${doneQuizIds != null and doneQuizIds.contains(quiz.quizId)},
+                                                  canAttempt=${quiz.deadline == null or quiz.deadline.isAfter(#temporals.createNow())}">
+                                        <div class="ld-icon" style="background:#f3edff; color:#7c3aed;">
+                                            <i class="bi bi-list-check"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                           <div class="ld-item-title"
+     th:text="${quiz.title != null and !quiz.title.isEmpty() ? quiz.title : 'Quiz #' + quiz.quizId}">
+    Quiz
+</div>
+                                            <div class="ld-item-meta">
+                                                <th:block th:if="${quiz.durationMinutes != null}">
+                                                    <span th:text="${quiz.durationMinutes + ' min'}">Duration</span>
+                                                </th:block>
+                                                <th:block th:if="${quiz.deadline != null}">
+                                                    · <span th:text="${'Deadline: ' + #temporals.format(quiz.deadline, 'dd/MM/yyyy HH:mm')}">Deadline</span>
+                                                </th:block>
+                                            </div>
+
+                                            <div class="ld-actions" style="margin-top:0.85rem;">
+                                                <a class="ld-btn ld-btn-primary"
+                                                   th:if="${isCompleted or canAttempt}"
+                                                   th:href="${isCompleted}
+                                                        ? @{/quiz/result/{quizId}/user/{uid}(quizId=${quiz.quizId}, uid=${userId}, returnTo=${returnTo})}
+                                                        : @{/quiz/intro/{id}(id=${quiz.quizId}, returnTo=${returnTo})}">
+                                                    <i class="bi bi-play-circle"></i>
+                                                    <span th:text="${isCompleted ? 'View Result' : 'Do Quiz'}">Do Quiz</span>
+                                                </a>
+                                                <span class="ld-btn ld-btn-soft"
+                                                      th:if="${!isCompleted and !canAttempt}"
+                                                      style="opacity:0.75; cursor:not-allowed; pointer-events:none;">
+                                                    <i class="bi bi-lock"></i> Deadline passed
+                                                </span>
+                                                <span class="ld-badge" th:if="${isCompleted}">Completed</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ld-empty" th:if="${quizzes == null or quizzes.isEmpty()}">No quizzes have been created for this lesson yet.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <th:block th:replace="~{fragments/lesson-offcanvas :: offcanvasStyles}"></th:block>
+
+        <!-- ══ Right-side offcanvas: Course Content (reusable fragment) ══ -->
+        <th:block th:replace="~{fragments/lesson-offcanvas :: offcanvas(
+            offcanvasId=${offcanvasId},
+            offcanvasTitle=${offcanvasTitle},
+            offcanvasLessons=${offcanvasLessons},
+            offcanvasCurrentId=${offcanvasCurrentId},
+            offcanvasClassId=${offcanvasClassId},
+            offcanvasSubjectId=${offcanvasSubjectId},
+            offcanvasAudience=${offcanvasAudience}
+        )}"></th:block>
+
+        <script>
+            function ldToYouTubeEmbed(url) {
+                if (!url) return null;
+                try {
+                    const u = new URL(url);
+                    let id = null;
+                    if (u.hostname.includes('youtu.be')) {
+                        id = u.pathname.replace('/', '');
+                    } else if (u.hostname.includes('youtube.com')) {
+                        if (u.pathname.startsWith('/embed/')) id = u.pathname.split('/embed/')[1];
+                        else if (u.searchParams.get('v')) id = u.searchParams.get('v');
+                        else if (u.pathname.startsWith('/shorts/')) id = u.pathname.split('/shorts/')[1];
+                    }
+                    if (!id) return url;
+                    id = id.split('?')[0].split('&')[0];
+                    return 'https://www.youtube.com/embed/' + id + '?rel=0&modestbranding=1';
+                } catch (e) {
+                    return url;
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const iframe = document.getElementById('ldVideoPlayer');
+                if (iframe) {
+                    const initial = iframe.getAttribute('data-video-url');
+                    const embed = ldToYouTubeEmbed(initial);
+                    if (embed) iframe.src = embed;
+                }
+
+                // Fallback tab toggling (works even if Bootstrap JS isn't loaded)
+                document.querySelectorAll('[data-bs-toggle="tab"][data-bs-target]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const targetSel = this.getAttribute('data-bs-target');
+                        if (!targetSel) return;
+                        const target = document.querySelector(targetSel);
+                        if (!target) return;
+                        document.querySelectorAll('#ldTabs .tab-pane').forEach(function (p) {
+                            p.classList.remove('active', 'show');
+                        });
+                        target.classList.add('active', 'show');
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+
+                var stModal = document.getElementById('stStudentSubmitModal');
+                if (stModal) {
+                    stModal.addEventListener('show.bs.modal', function (event) {
+                        var trigger = event.relatedTarget;
+                        if (!trigger) return;
+                        var url = trigger.getAttribute('data-submit-url');
+                        if (!url) return;
+                        var form = document.getElementById('stStudentSubmitForm');
+                        if (form) {
+                            form.setAttribute('action', url);
+                            var fileInput = form.querySelector('input[type="file"]');
+                            if (fileInput) fileInput.value = '';
+                        }
+                        var titleEl = document.getElementById('stStudentSubmitModalLabel');
+                        if (titleEl) {
+                            titleEl.textContent = trigger.getAttribute('data-assign-title') || 'Submit assignment';
+                        }
+                        var btnLabel = document.getElementById('stSubmitBtnLabel');
+                        if (btnLabel) {
+                            btnLabel.textContent = trigger.getAttribute('data-submit-label') || 'Submit file';
+                        }
+                    });
+                }
+
+            });
+        </script>
+    </div>
+</body>
+</html>

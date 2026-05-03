@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Materials')}">
+<body>
+<div th:fragment="content">
+<style>
+    .mat-card { background: #fff; border-radius: 12px; border: 1px solid #e8e3fb; padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 1rem; }
+    .mat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .mat-icon-file { background: #eef0ff; color: #7c3aed; }
+    .mat-icon-youtube { background: #fff0f0; color: #E24B4A; }
+    .mat-name { font-weight: 600; font-size: 14px; color: #1e1743; }
+    .mat-meta { font-size: 12px; color: #aaa; }
+    .upload-box { background: #fff; border-radius: 14px; border: 2px dashed #c8c0f5; padding: 2rem; text-align: center; margin-bottom: 1rem; cursor: pointer; transition: border-color 0.2s; }
+    .upload-box:hover { border-color: #7c3aed; }
+    .upload-box input[type=file] { display: none; }
+    .btn-purple { background: #7c3aed; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 14px; cursor: pointer; text-decoration: none; }
+    .btn-purple:hover { background: #5A4BD1; color: #fff; }
+    .section-title { font-weight: 700; color: #1e1743; margin-bottom: 1rem; font-size: 1rem; }
+    .tab-btn { border: none; background: none; padding: 8px 20px; border-radius: 8px; font-weight: 600; font-size: 14px; color: #888; cursor: pointer; }
+    .tab-btn.active { background: #7c3aed; color: #fff; }
+</style>
+
+<div style="background:#f3f1fb; border-radius:1rem; padding:1.25rem; border:1px solid #ece8ff;">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <div style="font-size:0.82rem;color:#8b8fa7;">Home / Materials</div>
+            <h2 style="font-size:1.5rem;font-weight:700;color:#1f2233;margin:0;">Learning Materials</h2>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Cột trái: Upload -->
+        <div class="col-md-5">
+
+            <!-- Tab chọn loại -->
+            <div class="mb-3">
+                <button class="tab-btn active" id="tab-file" onclick="switchTab('file')">📄 Upload File</button>
+                <button class="tab-btn" id="tab-youtube" onclick="switchTab('youtube')">▶ YouTube</button>
+            </div>
+
+            <!-- Form upload file -->
+            <div id="panel-file">
+                <form th:action="@{/materials/subject/{sid}/class/{cid}/upload(sid=${subjectId},cid=${classId})}"
+      method="post" enctype="multipart/form-data">
+                    <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+                        <div style="font-size:2rem;">📁</div>
+                        <div style="font-weight:600;color:#1e1743;margin:8px 0 4px;">Drag and drop or click to choose a file</div>
+                        <div style="font-size:12px;color:#aaa;">PDF, Word, PowerPoint, Excel, ... (max 50MB)</div>
+                        <input type="file" id="fileInput" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip"
+                               onchange="showFileName(this)">
+                    </div>
+                    <div id="fileNameDisplay" style="font-size:13px;color:#7c3aed;margin-bottom:10px;display:none;"></div>
+                    <button type="submit" class="btn-purple w-100">⬆ Upload</button>
+                </form>
+            </div>
+
+            <!-- Form YouTube -->
+            <div id="panel-youtube" style="display:none;">
+                <form th:action="@{/materials/subject/{sid}/class/{cid}/youtube(sid=${subjectId},cid=${classId})}"
+      method="post">
+                    <div style="background:#fff;border-radius:12px;border:1px solid #e8e3fb;padding:1.25rem;">
+                        <div style="font-size:13px;font-weight:600;color:#1e1743;margin-bottom:8px;">YouTube Link</div>
+                        <input type="url" name="youtubeUrl" placeholder="https://youtube.com/watch?v=..."
+                               class="form-control mb-3" required
+                               style="border-radius:8px;border:1px solid #ddd;font-size:14px;">
+                        <button type="submit" class="btn-purple w-100">▶ Add Video</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cột phải: Danh sách materials -->
+        <div class="col-md-7">
+            <div class="section-title">Materials List (<span th:text="${#lists.size(materials)}"></span>)</div>
+
+            <div th:if="${#lists.isEmpty(materials)}"
+                 style="text-align:center;color:#aaa;padding:3rem 0;">
+                <div style="font-size:2.5rem;">📂</div>
+                <div style="margin-top:8px;">No materials available yet</div>
+            </div>
+
+            <div th:each="mat : ${materials}" class="mat-card">
+
+                <!-- File -->
+                <div th:if="${mat.type == 'file'}" class="mat-icon mat-icon-file">📄</div>
+                <!-- YouTube -->
+                <div th:if="${mat.type == 'youtube'}" class="mat-icon mat-icon-youtube">▶</div>
+
+                <div style="flex:1;min-width:0;">
+                    <div class="mat-name" th:text="${mat.fileName}"></div>
+                    <div class="mat-meta" th:if="${mat.type == 'file'}">Document File</div>
+                    <div class="mat-meta" th:if="${mat.type == 'youtube'}">
+                        <a th:href="${mat.videoUrl}" target="_blank" style="color:#7c3aed;font-size:12px;"
+                           th:text="${mat.videoUrl}"></a>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="d-flex gap-2 align-items-center">
+                    <!-- Download nếu là file -->
+                    <a th:if="${mat.type == 'file'}"
+                       th:href="${mat.fileUrl}" download
+                       style="font-size:13px;color:#7c3aed;font-weight:600;text-decoration:none;">⬇ Download</a>
+
+                    <!-- Mở YouTube -->
+                    <a th:if="${mat.type == 'youtube'}"
+                       th:href="${mat.videoUrl}" target="_blank"
+                       style="font-size:13px;color:#E24B4A;font-weight:600;text-decoration:none;">▶ View</a>
+
+                    <!-- Xóa -->
+                    <form th:action="@{/materials/{id}/delete(id=${mat.materialId})}" method="post"
+                          data-confirm="Delete this material?"
+                          data-confirm-title="Delete material"
+                          data-confirm-text="Delete">
+                        <input type="hidden" name="lessonId" th:value="${lessonId}">
+                        <input type="hidden" name="classId" th:value="${classId}">
+                        <button type="submit"
+                                style="background:none;border:none;color:#E24B4A;font-size:13px;font-weight:600;cursor:pointer;">
+                            🗑 Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchTab(tab) {
+    document.getElementById('panel-file').style.display = tab === 'file' ? 'block' : 'none';
+    document.getElementById('panel-youtube').style.display = tab === 'youtube' ? 'block' : 'none';
+    document.getElementById('tab-file').classList.toggle('active', tab === 'file');
+    document.getElementById('tab-youtube').classList.toggle('active', tab === 'youtube');
+}
+function showFileName(input) {
+    const display = document.getElementById('fileNameDisplay');
+    if (input.files.length > 0) {
+        display.textContent = '✓ ' + input.files[0].name;
+        display.style.display = 'block';
+    }
+}
+</script>
+</div>
+</body>
+</html>

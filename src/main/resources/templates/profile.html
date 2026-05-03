@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Profile')}">
+<body>
+<div th:fragment="content">
+    <div class="card shadow-sm border-0 rounded-4 profile-card bg-white">
+        <div class="card-body p-4 p-lg-5">
+            <h1 class="h4 fw-semibold mb-4">Account Details</h1>
+
+            <!-- Student / Teacher: view only -->
+            <div th:if="${!isProfileEditable}">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="profile-field-label text-muted small text-uppercase">Full name</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.fullName != null ? profileUser.fullName : '—'}">—</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-field-label text-muted small text-uppercase">Roll number</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.rollNumber != null ? profileUser.rollNumber : '—'}">—</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-field-label text-muted small text-uppercase">Email</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.email != null ? profileUser.email : '—'}">—</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-field-label text-muted small text-uppercase">Role</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.role != null ? profileUser.role.value : '—'}">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin / Training: view (default) -->
+            <div th:if="${isProfileEditable && !profileEditMode}">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="profile-field-label text-muted small text-uppercase">Full name</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.fullName != null ? profileUser.fullName : '—'}">—</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-field-label text-muted small text-uppercase">Email</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.email != null ? profileUser.email : '—'}">—</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="profile-field-label text-muted small text-uppercase">Role</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.role != null ? profileUser.role.value : '—'}">—</div>
+                    </div>
+                    <div class="col-md-6" th:if="${isLocalAccount}">
+                        <div class="profile-field-label text-muted small text-uppercase">Username</div>
+                        <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.username != null ? profileUser.username : '—'}">—</div>
+                    </div>
+                    <div class="col-md-6" th:if="${isLocalAccount}">
+                        <div class="profile-field-label text-muted small text-uppercase">Password</div>
+                        <div class="profile-field-value fw-semibold mt-1 font-monospace">••••••••</div>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mt-4">
+                    <a class="btn btn-primary" th:href="@{/profile(edit=true)}">Edit profile</a>
+                </div>
+            </div>
+
+            <!-- Admin / Training: edit -->
+            <div th:if="${isProfileEditable && profileEditMode}">
+                <form th:action="@{/profile}" method="post" class="mb-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="profile-field-label text-muted small text-uppercase d-block" for="fullName">Full name</label>
+                            <input type="text" class="form-control mt-1" id="fullName" name="fullName"
+                                   th:value="${profileUser.fullName}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="profile-field-label text-muted small text-uppercase d-block" for="email">Email</label>
+                            <input type="email" class="form-control mt-1" id="email" name="email"
+                                   th:value="${profileUser.email}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="profile-field-label text-muted small text-uppercase">Role</div>
+                            <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.role != null ? profileUser.role.value : '—'}">—</div>
+                        </div>
+                        <div class="col-md-6" th:if="${isLocalAccount}">
+                            <div class="profile-field-label text-muted small text-uppercase">Username</div>
+                            <div class="profile-field-value fw-semibold mt-1" th:text="${profileUser.username != null ? profileUser.username : '—'}">—</div>
+                        </div>
+                        <div class="col-md-6" th:if="${isLocalAccount}">
+                            <div class="profile-field-label text-muted small text-uppercase">Password</div>
+                            <div class="profile-field-value fw-semibold mt-1 font-monospace">••••••••</div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4 flex-wrap">
+                        <a class="btn btn-outline-secondary" th:href="@{/profile}">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
+
+                <div th:if="${isLocalAccount}" class="border-top pt-4 mt-2">
+                    <h2 class="h6 fw-semibold mb-3">Change password</h2>
+                    <form th:action="@{/profile/password}" method="post" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted" for="currentPassword">Current password</label>
+                            <input type="password" class="form-control" id="currentPassword" name="currentPassword" autocomplete="current-password" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted" for="newPassword">New password</label>
+                            <input type="password" class="form-control" id="newPassword" name="newPassword" autocomplete="new-password" required minlength="6">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted" for="confirmPassword">Confirm new password</label>
+                            <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required minlength="6">
+                        </div>
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-outline-secondary">Update password</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-outline-secondary">Log out</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Grading')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .gr-page { background:#f4f2ff; border-radius:1rem; }
+        .gr-hero {
+            padding:1.5rem 1.8rem 1.7rem; color:#fff; background:linear-gradient(135deg,#261b5f 0%,#5b21b6 100%);
+            border-radius:1rem; box-shadow:0 14px 30px rgba(76,29,149,0.18); margin-bottom:1.4rem;
+        }
+        .gr-breadcrumb { font-size:0.9rem; color:rgba(255,255,255,0.82); display:flex; align-items:center; gap:0.45rem; margin-bottom:0.9rem; }
+        .gr-title { font-size:2.15rem; font-weight:700; letter-spacing:-0.01em; margin:0 0 0.35rem; }
+        .gr-subtitle { font-size:1rem; color:rgba(255,255,255,0.92); margin:0; }
+        .gr-card { background:#fff; border-radius:1rem; border:1px solid #e2e8f0; box-shadow:0 2px 6px rgba(15,23,42,0.04); padding:1.2rem; margin-bottom:1rem; }
+        .gr-section-title { font-size:0.8rem; font-weight:700; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.9rem; }
+        .gr-select { border-radius:0.75rem; min-height:46px; border:1px solid #d0d5dd; }
+        .gr-table-wrap { overflow:auto; }
+        .gr-link {
+            display:inline-flex; align-items:center; gap:0.35rem; padding:0.45rem 0.85rem; border-radius:0.65rem; text-decoration:none;
+            font-size:0.88rem; font-weight:600; border:1px solid #e5e7eb; background:#fff; color:#111827;
+        }
+        .gr-link:hover { background:#f8fafc; color:#111827; }
+        .gr-badge { border-radius:999px; padding:0.28rem 0.7rem; font-size:0.78rem; font-weight:700; }
+        .gr-badge-soft { background:#ede9fe; color:#5b21b6; }
+        .gr-badge-success { background:#ecfdf3; color:#027a48; }
+        .gr-empty {
+            text-align:center; padding:3rem 1rem; color:#667085; border:2px dashed #ddd6fe; border-radius:1rem; background:rgba(255,255,255,0.72);
+        }
+    </style>
+
+    <div class="gr-page">
+        <div class="gr-hero">
+            <div class="gr-breadcrumb">
+                <span>Home</span>
+                <i class="bi bi-chevron-right"></i>
+                <span>Grading</span>
+                <i class="bi bi-chevron-right"></i>
+                <span style="color:#fff;font-weight:600;">Assignments</span>
+            </div>
+            <h1 class="gr-title">Grading Workspace</h1>
+            <p class="gr-subtitle">Search by class, then open any assignment to review student submissions and enter grades.</p>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+            <form th:action="@{/teacher/submissions}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <div class="gr-section-title">Semester</div>
+                    <select class="form-select gr-select" name="semesterId" onchange="this.form.submit()">
+                        <option th:each="sem : ${semesters}"
+                                th:value="${sem.id}"
+                                th:text="${sem.value}"
+                                th:selected="${selectedSemesterId != null and sem.id == selectedSemesterId}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-9">
+                    <div class="gr-section-title">Choose Class</div>
+                    <select class="form-select select2 gr-select" name="filterKey" onchange="this.form.submit()">
+                        <option value="">Search and select a class...</option>
+                        <option th:each="option : ${classOptions}"
+                                th:value="${option.filterKey}"
+                                th:text="${option.subjectName != null and !option.subjectName.isBlank() ? option.classCode + ' - ' + option.subjectName : option.classCode}"
+                                th:selected="${selectedFilterKey != null and option.filterKey == selectedFilterKey}">
+                        </option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div th:if="${selectedClass == null}" class="gr-empty">
+            Select a class to see assignment submission status.
+        </div>
+
+        <div th:if="${selectedClass != null}" class="gr-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="gr-section-title mb-2">Assignments</div>
+                    <p style="margin:0; font-size:0.95rem; color:#667085;"
+                       th:text="${selectedSubject != null ? 'Class: ' + selectedClass.code + ' - ' + selectedSubject.name : 'Class: ' + selectedClass.code}">Class</p>
+                </div>
+            </div>
+
+            <div th:if="${assignmentSummaries == null or assignmentSummaries.isEmpty()}" class="gr-empty">
+                No assignments have been created for this class yet.
+            </div>
+
+            <div th:if="${assignmentSummaries != null and not assignmentSummaries.isEmpty()}" class="gr-table-wrap">
+                <table class="table align-middle mb-0">
+                    <thead style="background:#f8f7ff;">
+                        <tr>
+                            <th>Assignment</th>
+                            <th>Lesson</th>
+                            <th>Deadline</th>
+                            <th>Submitted</th>
+                            <th>Graded</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${assignmentSummaries}">
+                            <td style="font-weight:600; color:#111827;" th:text="${item.title}">Assignment</td>
+                            <td th:text="${item.lessonTitle}">Lesson</td>
+                            <td th:text="${item.deadline != null ? #temporals.format(item.deadline, 'dd/MM/yyyy HH:mm') : 'No deadline'}">Deadline</td>
+                            <td>
+                                <span class="gr-badge gr-badge-soft" th:text="${item.submittedCount + ' / ' + item.totalStudents}">0 / 0</span>
+                            </td>
+                            <td>
+                                <span class="gr-badge gr-badge-success" th:text="${item.gradedCount + ' graded'}">0 graded</span>
+                            </td>
+                            <td class="text-end">
+                                <a class="gr-link"
+                                   th:href="@{/teacher/submissions/{classId}/assignments/{assignmentId}(classId=${selectedClass.id}, assignmentId=${item.assignmentId}, subjectId=${selectedSubjectId})}">
+                                    <i class="bi bi-eye"></i>
+                                    Open Grading
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

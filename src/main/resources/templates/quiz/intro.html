@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::content}, 'Quiz Info')}">
+
+<div th:fragment="content">
+<style>
+    .intro-wrap {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+    }
+    .intro-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid #e8e3fb;
+        padding: 2.5rem 2rem;
+        max-width: 520px;
+        width: 100%;
+        box-shadow: 0 8px 32px rgba(100,94,140,0.10);
+    }
+    .intro-icon {
+        width: 64px; height: 64px;
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        border-radius: 18px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 28px;
+        margin-bottom: 1.5rem;
+    }
+    .intro-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #1e1743;
+        margin-bottom: 0.4rem;
+    }
+    .intro-sub {
+        font-size: 13px;
+        color: #888;
+        margin-bottom: 2rem;
+    }
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 2rem;
+    }
+    .info-box {
+        background: #f8f7ff;
+        border-radius: 12px;
+        padding: 14px 16px;
+        border: 1px solid #ece8ff;
+    }
+    .info-box-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #9b8ecb;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+    }
+    .info-box-value {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1e1743;
+    }
+    .info-box-value.warn { color: #E24B4A; }
+    .notice-box {
+        background: #fff8e6;
+        border: 1px solid #fde68a;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 13px;
+        color: #92400e;
+        margin-bottom: 2rem;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+    }
+    .btn-start {
+        width: 100%;
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.15s, transform 0.15s;
+    }
+    .btn-start:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-back-intro {
+        width: 100%;
+        background: none;
+        border: 1px solid #e0daf5;
+        border-radius: 12px;
+        padding: 11px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #7c3aed;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background 0.15s;
+        text-decoration: none;
+        display: block;
+        text-align: center;
+    }
+    .btn-back-intro:hover { background: #f5f3ff; color: #7c3aed; }
+</style>
+
+<div class="intro-wrap">
+    <div class="intro-card">
+        <div class="intro-icon">📝</div>
+
+        <div class="intro-title">
+            <span th:if="${quiz.title != null and !quiz.title.isEmpty()}" th:text="${quiz.title}">Quiz Title</span>
+            <span th:if="${quiz.title == null or quiz.title.isEmpty()}">
+                <span th:if="${quiz.lesson != null}" th:text="${quiz.lesson.title}">Lesson</span>
+                <span th:if="${quiz.lesson == null}">Quiz #<span th:text="${quiz.quizId}"></span></span>
+            </span>
+        </div>
+        <div class="intro-sub" th:text="${quiz.classRoom != null ? quiz.classRoom.code : ''}"></div>
+
+        <div class="info-grid">
+            <!-- Số câu hỏi -->
+            <div class="info-box">
+                <div class="info-box-label">Số câu hỏi</div>
+                <div class="info-box-value" th:text="${questionCount} + ' câu'"></div>
+            </div>
+            <!-- Thời gian làm bài -->
+            <div class="info-box">
+                <div class="info-box-label">Thời gian</div>
+                <div class="info-box-value"
+                     th:text="${quiz.durationMinutes != null ? quiz.durationMinutes + ' phút' : 'Không giới hạn'}"></div>
+            </div>
+            <!-- Deadline -->
+            <div class="info-box" style="grid-column: 1 / -1;">
+                <div class="info-box-label">Deadline nộp bài</div>
+                <div th:if="${quiz.deadline != null}">
+                    <div class="info-box-value warn"
+                         th:text="${#temporals.format(quiz.deadline, 'HH:mm — dd/MM/yyyy')}"></div>
+                </div>
+                <div th:unless="${quiz.deadline != null}">
+                    <div class="info-box-value">Không có deadline</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cảnh báo -->
+        <div class="notice-box">
+            <span>⚠️</span>
+            <div>
+                Sau khi bắt đầu, bạn <strong>không thể quay lại</strong> hoặc thoát trang.
+                Bài sẽ tự động nộp khi hết thời gian.
+            </div>
+        </div>
+
+        <!-- Security notice — quiz opens in new tab -->
+        <div style="background:#fff0f0;border:1px solid #fecaca;border-radius:10px;padding:10px 14px;font-size:12px;color:#b91c1c;margin-bottom:1.5rem;display:flex;gap:8px;align-items:center;">
+            <span>🔒</span>
+            <div>
+                Bài thi sẽ được mở trong <strong>tab mới</strong>. Vui lòng không chuyển tab khi đang làm bài.
+            </div>
+        </div>
+
+        <!-- Nút bắt đầu -->
+        <form th:action="@{/quiz/do/{id}(id=${quiz.quizId})}" method="get" id="quizStartForm">
+            <input type="hidden" name="returnTo" th:value="${returnTo}">
+            <button type="submit" class="btn-start" id="btnStartQuiz">🚀 Bắt đầu làm bài</button>
+        </form>
+
+        <script>
+        document.getElementById('btnStartQuiz')?.addEventListener('click', function(e) {
+            e.preventDefault();
+            var confirmed = confirm('Bài thi sẽ mở trong tab mới. Bạn có chắc chắn muốn bắt đầu không?');
+            if (!confirmed) return;
+            var form = document.getElementById('quizStartForm');
+            var action = form.action;
+            // Open in new tab
+            var win = window.open(action + '?returnTo=' + encodeURIComponent([[${returnTo != null ? returnTo : ''}]] || ''), '_blank');
+            if (!win) {
+                // Fallback if popup blocked
+                form.target = '_blank';
+                form.submit();
+            }
+        });
+        </script>
+            <input type="hidden" name="returnTo" th:value="${returnTo}">
+            <button type="submit" class="btn-start">🚀 Bắt đầu làm bài</button>
+        </form>
+
+        <!-- Nút quay lại -->
+        <a th:href="${returnTo != null and !returnTo.isEmpty() ? returnTo : '/quiz/class/' + quiz.classRoom.id}"
+           class="btn-back-intro">← Quay lại</a>
+    </div>
+</div>
+
+</div>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Setting details')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .st-page {
+            background: #f3f1fb;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            border: 1px solid #ece8ff;
+        }
+        .st-breadcrumb {
+            font-size: 0.82rem;
+            color: #8b8fa7;
+            margin-bottom: 0.35rem;
+        }
+        .st-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #1f2233;
+            margin-bottom: 0.15rem;
+        }
+        .st-subtitle {
+            color: #7f8398;
+            margin-bottom: 0;
+        }
+        .st-form-card {
+            border: 1px solid #e8e3fb;
+            border-radius: 0.95rem;
+            box-shadow: 0 8px 24px rgba(100, 94, 140, 0.08);
+            overflow: hidden;
+        }
+        .st-input, .st-select {
+            border-radius: 0.65rem;
+            border: 1px solid #dfd8f7;
+            box-shadow: none;
+        }
+    </style>
+
+    <div class="st-page">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="mb-4">
+                    <div class="st-breadcrumb">Home / Settings / <span th:text="${isEdit} ? 'Edit' : 'New'">New</span></div>
+                    <h2 class="st-title" th:text="${isEdit} ? 'Edit setting' : 'New setting'">New setting</h2>
+                    <p class="st-subtitle">Add or update department, major, or semester. Role entries are managed separately.</p>
+                </div>
+
+                <form class="card st-form-card" th:action="@{/admin/settings}" method="post">
+                    <input type="hidden" name="id" th:value="${settingId}" th:if="${isEdit}">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Type</label>
+                            <select class="form-select st-select" name="type" required>
+                                <option value="" disabled th:selected="${type == null or type == ''}">Select type</option>
+                                <option th:each="t : ${settingTypes}"
+                                        th:value="${t.code}"
+                                        th:selected="${type == t.code}"
+                                        th:text="${t.label}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Value</label>
+                            <input type="text" class="form-control st-input" name="value" placeholder="e.g. Fall 2026, CNTT"
+                                   th:value="${value}" required maxlength="255">
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="active" value="true" id="activeSwitch"
+                                   th:checked="${status}">
+                            <label class="form-check-label" for="activeSwitch">Active</label>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                        <a class="btn-soft" th:href="@{/admin/settings}">Cancel</a>
+                        <button class="btn-purple" type="submit" th:text="${isEdit} ? 'Save changes' : 'Create setting'">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

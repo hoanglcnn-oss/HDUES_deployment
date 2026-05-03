@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'System settings')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .st-page {
+            background: #f3f1fb;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            border: 1px solid #ece8ff;
+        }
+        .st-breadcrumb {
+            font-size: 0.82rem;
+            color: #8b8fa7;
+            margin-bottom: 0.35rem;
+        }
+        .st-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #1f2233;
+            margin-bottom: 0.15rem;
+        }
+        .st-subtitle {
+            color: #7f8398;
+            margin-bottom: 0;
+        }
+        .st-filter-card, .st-table-card {
+            border: 1px solid #e8e3fb;
+            border-radius: 0.95rem;
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(100, 94, 140, 0.08);
+        }
+        .st-filter-card {
+            padding: 1rem;
+        }
+        .st-filter-label {
+            font-size: 0.78rem;
+            color: #8f93ac;
+            font-weight: 600;
+            margin-bottom: 0.45rem;
+        }
+        .st-input, .st-select {
+            border-radius: 0.65rem;
+            border: 1px solid #dfd8f7;
+            box-shadow: none;
+        }
+        .st-table {
+            margin-bottom: 0;
+        }
+        .st-table thead th {
+            background: #f6f4fd;
+            color: #868ba2;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid #e8e3fb;
+            font-weight: 700;
+            padding: 0.9rem 1rem;
+        }
+        .st-table tbody td {
+            border-bottom: 1px solid #efebfb;
+            padding: 0.95rem 1rem;
+            vertical-align: middle;
+        }
+        .badge-type {
+            background: #ede8ff;
+            color: #5c38bd;
+            border-radius: 999px;
+            padding: 0.38rem 0.7rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .badge-active {
+            background: #e6f9ee;
+            color: #1d8751;
+            border-radius: 999px;
+            padding: 0.34rem 0.68rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .badge-inactive {
+            background: #eef0f5;
+            color: #636987;
+            border-radius: 999px;
+            padding: 0.34rem 0.68rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+        .icon-btn {
+            border: 1px solid #e3dcfa;
+            background: #fff;
+            border-radius: 0.5rem;
+            width: 31px;
+            height: 31px;
+            color: #7e8198;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+        }
+        .icon-btn:hover {
+            color: #5c38bd;
+            border-color: #cdbdf7;
+        }
+        .st-footer {
+            padding: 0.85rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .st-pagination .page-link {
+            border: 1px solid #e6dffc;
+            color: #6a5cae;
+            border-radius: 0.6rem;
+            margin: 0 0.16rem;
+            min-width: 30px;
+            text-align: center;
+        }
+        .st-pagination .page-item:first-child .page-link,
+        .st-pagination .page-item:last-child .page-link {
+            border-radius: 0.6rem;
+            padding-inline: 0.75rem;
+            font-weight: 600;
+        }
+        .st-pagination .page-item.active .page-link {
+            background: #6d28d9;
+            border-color: #6d28d9;
+            color: #fff;
+        }
+    </style>
+
+    <div class="st-page">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <div class="st-breadcrumb">Home / Settings</div>
+                <h2 class="st-title">System settings</h2>
+                <p class="st-subtitle">View and manage roles, departments, majors, and semesters.</p>
+            </div>
+            <a class="btn-purple text-decoration-none" th:href="@{/admin/settings/new}">
+                <i class="bi bi-plus-circle"></i> New setting
+            </a>
+        </div>
+
+        <div class="st-filter-card mb-3">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="st-filter-label">Show entries</label>
+                    <select class="form-select st-select" name="size"
+                            onchange="const p = new URLSearchParams(window.location.search); p.set('size', this.value); p.set('page','0'); window.location.search = p.toString();">
+                        <option th:selected="${pageSize == 10}" value="10">10</option>
+                        <option th:selected="${pageSize == 25}" value="25">25</option>
+                        <option th:selected="${pageSize == 50}" value="50">50</option>
+                        <option th:selected="${pageSize == 100}" value="100">100</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="st-filter-label">Type</label>
+                    <form th:action="@{/admin/settings}" method="get" id="typeFilterForm">
+                        <input type="hidden" name="page" value="0">
+                        <input type="hidden" name="size" th:value="${pageSize}">
+                        <input type="hidden" name="search" th:value="${search}">
+                        <select class="form-select st-select" name="type" onchange="this.form.submit();">
+                            <option value="" th:selected="${typeFilter == null or typeFilter == ''}">All types</option>
+                            <option th:each="t : ${settingTypes}"
+                                    th:value="${t.code}"
+                                    th:selected="${typeFilter == t.code}"
+                                    th:text="${t.label}">
+                            </option>
+                        </select>
+                    </form>
+                </div>
+                <div class="col-md-7">
+                    <label class="st-filter-label">Search</label>
+                    <form th:action="@{/admin/settings}" method="get" class="row g-2">
+                        <input type="hidden" name="page" value="0">
+                        <input type="hidden" name="size" th:value="${pageSize}">
+                        <input type="hidden" name="type" th:value="${typeFilter}">
+                        <div class="col-md-10">
+                            <input type="text"
+                                   class="form-control st-input"
+                                   name="search"
+                                   placeholder="Search by value..."
+                                   th:value="${search}">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn-soft w-100" type="submit">Search</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="st-table-card">
+            <div class="table-responsive">
+                <table class="table table-hover st-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Value</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th class="text-end">Manage</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${settings}">
+                        <td th:text="${s.settingId}">1</td>
+                        <td th:text="${s.value}">—</td>
+                        <td th:with="lbl=${typeLabels.get(s.type)}">
+                            <span class="badge-type" th:text="${lbl != null ? lbl : s.type}">Role</span>
+                        </td>
+                        <td>
+                            <span th:if="${s.status}" class="badge-active">Active</span>
+                            <span th:unless="${s.status}" class="badge-inactive">Inactive</span>
+                        </td>
+                        <td class="text-end">
+                            <a class="icon-btn" th:if="${!#strings.equalsIgnoreCase(s.type, 'ROLE')}"
+                               th:href="@{/admin/settings/{id}/edit(id=${s.settingId})}" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <span th:if="${#strings.equalsIgnoreCase(s.type, 'ROLE')}" class="text-muted" title="Not editable">—</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(settings)}">
+                        <td colspan="5" class="text-center text-muted py-4">No settings found.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="st-footer" th:if="${totalPages > 0}">
+                <div class="text-muted small">
+                    Showing page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span> —
+                    <span th:text="${totalElements}"></span> entries
+                </div>
+                <ul class="pagination pagination-sm mb-0 st-pagination">
+                    <li class="page-item" th:classappend="${currentPage == 0 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/admin/settings(page=${currentPage - 1},size=${pageSize},search=${search},type=${typeFilter})}">Prev</a>
+                    </li>
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                        th:classappend="${i == currentPage ? 'active' : ''}">
+                        <a class="page-link"
+                           th:href="@{/admin/settings(page=${i},size=${pageSize},search=${search},type=${typeFilter})}"
+                           th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${currentPage >= totalPages - 1 ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/admin/settings(page=${currentPage + 1},size=${pageSize},search=${search},type=${typeFilter})}">Next</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

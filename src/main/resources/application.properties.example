@@ -1,0 +1,23 @@
+# Copy this file to application.properties and fill in values.
+# application.properties is gitignored — do not commit it.
+
+spring.datasource.url=jdbc:postgresql://YOUR_HOST:5432/postgres?options=-c%20TimeZone=Asia/Ho_Chi_Minh
+spring.datasource.username=YOUR_DB_USER
+spring.datasource.password=YOUR_DB_PASSWORD
+
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+spring.jpa.properties.hibernate.jdbc.time_zone=Asia/Ho_Chi_Minh
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+
+# Google OAuth2 — values from Google Cloud Console (Credentials)
+spring.security.oauth2.client.registration.google.client-id=YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com
+spring.security.oauth2.client.registration.google.client-secret=YOUR_GOOGLE_CLIENT_SECRET
+spring.security.oauth2.client.registration.google.scope=openid,profile,email
+
+spring.security.oauth2.client.provider.google.user-info-uri=https://openidconnect.googleapis.com/v1/userinfo
+spring.security.oauth2.client.provider.google.user-name-attribute=email
+
+# Dev-only: enables GET /dev/login?role=... (impersonation). Never enable in production.
+app.dev-login.enabled=false

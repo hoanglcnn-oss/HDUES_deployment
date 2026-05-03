@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::content}, 'Do Quiz')}">
+
+<div th:fragment="content">
+
+    <input type="hidden" id="quizId" th:value="${quiz.quizId}">
+    <input type="hidden" id="userId" th:value="${userId}">
+    <input type="hidden" id="classId" th:value="${quiz.classRoom != null ? quiz.classRoom.id : ''}">
+    <input type="hidden" id="returnTo" th:value="${returnTo != null ? returnTo : ''}">
+
+    <!-- Timer bar -->
+    <div th:if="${quiz.durationMinutes != null}"
+         id="timer-bar"
+         style="position:sticky;top:0;z-index:100;background:#fff;
+                border-bottom:1px solid #eee;padding:10px 20px;
+                display:flex;align-items:center;justify-content:center;gap:10px;">
+        <span style="font-size:13px;color:#888;">⏱ Thời gian còn lại:</span>
+        <span id="timer-display"
+              style="font-size:1.4rem;font-weight:700;color:#7c3aed;min-width:60px;text-align:center;"></span>
+    </div>
+    <input type="hidden" id="durationSeconds"
+           th:if="${quiz.durationMinutes != null}"
+           th:value="${quiz.durationMinutes * 60}">
+
+    <div class="page-header">
+        <div>
+            <h4>
+                <span th:if="${quiz.title != null and !quiz.title.isEmpty()}" th:text="${quiz.title}">Quiz</span>
+                <span th:if="${quiz.title == null or quiz.title.isEmpty()}">Làm bài Quiz</span>
+            </h4>
+            <small th:text="${quiz.classRoom != null ? quiz.classRoom.code : ''}"></small>
+        </div>
+        <button class="btn-submit" onclick="confirmSubmit()">📤 Nộp bài</button>
+    </div>
+
+    <div class="container py-4" style="max-width: 720px;">
+        <div th:each="q, stat : ${questions}"
+             class="question-card"
+             th:id="'qcard_' + ${q.questionId}">
+
+            <div class="question-title">
+                <span th:text="${stat.index + 1} + '. ' + ${q.title}"></span>
+            </div>
+
+            <div th:each="opt : ${optionsMap.get(q.questionId)}">
+                <div class="option-row"
+                     th:id="'opt_' + ${opt.optionId}"
+                     th:attr="data-question-id=${q.questionId}, data-option-id=${opt.optionId}"
+                     onclick="selectOption(this)">
+                    <span th:text="${opt.answer}"></span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal confirm nộp bài -->
+    <div id="submit-overlay"
+         style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);
+                z-index:9999;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;padding:2rem;max-width:400px;width:90%;
+                    box-shadow:0 25px 50px rgba(15,23,42,0.25);text-align:center;">
+            <div style="font-size:2.5rem;margin-bottom:1rem;">📤</div>
+            <h5 style="font-weight:700;color:#1e1743;margin-bottom:0.5rem;">Nộp bài?</h5>
+            <p style="font-size:14px;color:#888;margin-bottom:1.5rem;">
+                Bạn có chắc chắn muốn nộp bài không? Sau khi nộp sẽ không thể chỉnh sửa.
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;">
+                <button onclick="document.getElementById('submit-overlay').style.display='none'"
+                        style="background:#f3f4f6;border:none;border-radius:8px;padding:10px 24px;
+                               font-size:14px;font-weight:600;color:#555;cursor:pointer;">
+                    Tiếp tục làm
+                </button>
+                <button onclick="doSubmit()"
+                        style="background:linear-gradient(135deg,#7c3aed,#6d28d9);border:none;
+                               border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;
+                               color:#fff;cursor:pointer;">
+                    Nộp bài
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal hết giờ — che toàn bộ trang, không thể tắt -->
+    <div id="timeout-overlay"
+         style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.85);
+                z-index:999999;align-items:center;justify-content:center;pointer-events:all;">
+        <div style="background:#fff;border-radius:16px;padding:2rem;max-width:380px;width:90%;
+                    box-shadow:0 25px 50px rgba(15,23,42,0.4);text-align:center;">
+            <div style="font-size:2.5rem;margin-bottom:1rem;">⏰</div>
+            <h5 style="font-weight:700;color:#E24B4A;margin-bottom:0.5rem;">Hết giờ!</h5>
+            <p style="font-size:14px;color:#888;margin-bottom:1.5rem;">
+                Thời gian làm bài đã kết thúc. Bài của bạn đang được nộp tự động...
+            </p>
+            <div style="width:32px;height:32px;border:3px solid #ede9fe;border-top-color:#7c3aed;
+                        border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto;"></div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+
+    <script>
+    // ===== STATE =====
+    let _submitting = false;
+    let _allowLeave = false;
+
+    // ===== BLOCK BACK BUTTON =====
+    (function blockBack() {
+        for (let i = 0; i < 50; i++) {
+            history.pushState({ quiz: true }, '', location.href);
+        }
+        window.addEventListener('popstate', function() {
+            if (_allowLeave) return;
+            for (let i = 0; i < 50; i++) {
+                history.pushState({ quiz: true }, '', location.href);
+            }
+        });
+    })();
+
+    // beforeunload chỉ block reload/đóng tab
+    window.addEventListener('beforeunload', function(e) {
+        if (_allowLeave) return;
+        e.preventDefault();
+        e.returnValue = '';
+    });
+
+    // ===== FULLSCREEN =====
+    function enterFullscreen() {
+        const el = document.documentElement;
+        const fn = el.requestFullscreen || el.webkitRequestFullscreen
+                 || el.mozRequestFullScreen || el.msRequestFullscreen;
+        if (fn) fn.call(el).catch(() => {});
+    }
+
+    function exitFullscreen() {
+        const fn = document.exitFullscreen || document.webkitExitFullscreen
+                 || document.mozCancelFullScreen || document.msExitFullscreen;
+        if (fn) fn.call(document).catch(() => {});
+    }
+
+    ['fullscreenchange','webkitfullscreenchange','mozfullscreenchange','MSFullscreenChange']
+        .forEach(evt => document.addEventListener(evt, function() {
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement
+                         || document.mozFullScreenElement || document.msFullscreenElement);
+            if (!isFs && !_allowLeave) setTimeout(enterFullscreen, 200);
+        }));
+
+    // ===== MONITORING BANNER =====
+    var monitoringBanner = document.createElement('div');
+    monitoringBanner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(90deg,#dc2626,#b91c1c);color:#fff;padding:6px 16px;font-size:12px;font-weight:700;text-align:center;letter-spacing:0.04em;box-shadow:0 2px 12px rgba(220,38,38,0.4);display:flex;align-items:center;justify-content:center;gap:8px;';
+    monitoringBanner.innerHTML = '<span style="font-size:14px;">👁</span> This quiz is being monitored. Switching tabs is discouraged.';
+    document.body.insertBefore(monitoringBanner, document.body.firstChild);
+    document.body.style.paddingTop = '0';
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebar = document.querySelector('.app-sidebar');
+        if (sidebar) {
+            sidebar.style.opacity = '0.35';
+            sidebar.style.pointerEvents = 'none';
+            sidebar.style.filter = 'grayscale(1)';
+        }
+        enterFullscreen();
+    });
+
+    // ===== QUIZ LOGIC =====
+    const answers = {};
+
+    function selectOption(el) {
+        const questionId = el.dataset.questionId;
+        const optionId = el.dataset.optionId;
+        document.querySelectorAll(`[data-question-id="${questionId}"]`)
+            .forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        answers[questionId] = parseInt(optionId);
+    }
+
+    function confirmSubmit() {
+        document.getElementById('submit-overlay').style.display = 'flex';
+    }
+
+    // Nộp bài — set _allowLeave = true TRƯỚC KHI fetch để tắt beforeunload
+    function doSubmit() {
+        if (_submitting) return;
+        _submitting = true;
+        _allowLeave = true;
+
+        const quizId = parseInt(document.getElementById('quizId').value);
+        const userId = parseInt(document.getElementById('userId').value);
+        const classId = parseInt(document.getElementById('classId').value);
+        const returnTo = document.getElementById('returnTo')?.value || '';
+        const storageKey = 'quiz_start_' + quizId + '_' + userId;
+
+        localStorage.removeItem(storageKey);
+        exitFullscreen();
+
+        fetch('/api/quiz/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quizId, userId, classId, answers })
+        })
+        .then(r => r.json())
+        .then(() => {
+            const base = '/quiz/result/' + quizId + '/user/' + userId;
+            window.location.replace(returnTo
+                ? (base + '?returnTo=' + encodeURIComponent(returnTo))
+                : base);
+        })
+        .catch(err => {
+            _submitting = false;
+            _allowLeave = false;
+            appNotify('error', 'Lỗi nộp bài: ' + err);
+        });
+    }
+
+    // Hết giờ — che màn hình hoàn toàn rồi force submit
+    function forceSubmit() {
+        if (_submitting) return;
+        const overlay = document.getElementById('timeout-overlay');
+        overlay.style.display = 'flex';
+        document.body.style.pointerEvents = 'none';
+        overlay.style.pointerEvents = 'all';
+        setTimeout(doSubmit, 1500);
+    }
+
+    // ===== TIMER THỰC TẾ =====
+    const durInput = document.getElementById('durationSeconds');
+    if (durInput) {
+        const totalSeconds = parseInt(durInput.value);
+        const quizId = document.getElementById('quizId').value;
+        const userId = document.getElementById('userId').value;
+        const storageKey = 'quiz_start_' + quizId + '_' + userId;
+        const display = document.getElementById('timer-display');
+
+        if (!localStorage.getItem(storageKey)) {
+            localStorage.setItem(storageKey, Date.now().toString());
+        }
+        const startTime = parseInt(localStorage.getItem(storageKey));
+
+        function updateTimer() {
+            if (_submitting) return;
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const remaining = totalSeconds - elapsed;
+
+            if (remaining <= 0) {
+                clearInterval(timerInterval);
+                display.textContent = '00:00';
+                display.style.color = '#E24B4A';
+                localStorage.removeItem(storageKey);
+                forceSubmit();
+                return;
+            }
+
+            const m = Math.floor(remaining / 60).toString().padStart(2, '0');
+            const s = (remaining % 60).toString().padStart(2, '0');
+            display.textContent = m + ':' + s;
+            if (remaining <= 60) display.style.color = '#E24B4A';
+        }
+
+        updateTimer();
+        const timerInterval = setInterval(updateTimer, 1000);
+    }
+    </script>
+
+</div>
+</html>

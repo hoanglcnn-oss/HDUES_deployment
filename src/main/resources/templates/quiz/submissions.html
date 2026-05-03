@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::content}, 'Submissions')}">
+<div th:fragment="content">
+<style>
+    .sub-page { background:#f4f2ff; border-radius:1rem; }
+    .sub-hero {
+        padding:1.5rem 1.8rem 1.7rem; color:#fff; background:linear-gradient(135deg,#261b5f 0%,#5b21b6 100%);
+        border-radius:1rem; box-shadow:0 14px 30px rgba(76,29,149,0.18); display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1.4rem;
+    }
+    .sub-breadcrumb { font-size:0.9rem; color:rgba(255,255,255,0.82); display:flex; align-items:center; gap:0.45rem; margin-bottom:0.9rem; }
+    .sub-title { font-size:2rem; font-weight:700; margin:0 0 0.3rem; }
+    .sub-meta-top { font-size:1rem; color:rgba(255,255,255,0.92); line-height:1.7; }
+    .sub-back {
+        display:inline-flex; align-items:center; gap:0.35rem; background:transparent; border:1px solid rgba(255,255,255,0.35);
+        color:#fff; border-radius:0.75rem; padding:0.45rem 0.95rem; font-size:0.92rem; font-weight:600; text-decoration:none;
+    }
+    .sub-back:hover { background:rgba(255,255,255,0.25); color:#fff; }
+    .sub-shell { max-width:100%; }
+    .stat-box, .sub-card { background:#fff; border-radius:1rem; border:1px solid #e2e8f0; box-shadow:0 2px 6px rgba(15,23,42,0.04); }
+    .stat-box { padding:1rem 1.2rem; text-align:center; }
+    .stat-num { font-size:1.8rem; font-weight:700; color:#7c3aed; }
+    .stat-lbl { font-size:0.84rem; color:#667085; margin-top:2px; }
+    .sub-header { padding:1.15rem 1.25rem; border-bottom:1px solid #eef2f7; }
+    .sub-header-title { font-size:1rem; font-weight:700; color:#111827; }
+    .sub-header-meta { font-size:0.9rem; color:#667085; margin-top:0.2rem; }
+    .badge-grade { border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; }
+    .grade-high { background:#e6f9ee; color:#00B894; }
+    .grade-mid  { background:#fff8e6; color:#F0A500; }
+    .grade-low  { background:#fff0f0; color:#E24B4A; }
+    .btn-view {
+        display:inline-flex; align-items:center; gap:0.35rem; background:#fff; color:#111827; border:1px solid #e5e7eb; border-radius:0.65rem;
+        padding:0.45rem 0.85rem; font-size:0.88rem; font-weight:600; text-decoration:none; white-space:nowrap;
+    }
+    .btn-view:hover { background:#f8fafc; color:#111827; }
+</style>
+
+<div class="sub-page">
+    <div class="sub-hero">
+        <div>
+            <div class="sub-breadcrumb">
+                <span>Home</span>
+                <i class="bi bi-chevron-right"></i>
+                <span>Quizzes</span>
+                <i class="bi bi-chevron-right"></i>
+                <span style="color:#fff;font-weight:600;">Submissions</span>
+            </div>
+            <h1 class="sub-title" th:text="${'Quiz #' + quiz.quizId + ' Submissions'}">Quiz Submissions</h1>
+            <div class="sub-meta-top">
+                <span th:text="${quiz.classRoom != null ? quiz.classRoom.code : ''}"></span>
+                <span th:if="${quiz.deadline != null}" th:text="${' | Deadline: ' + #temporals.format(quiz.deadline, 'dd/MM/yyyy HH:mm')}"></span>
+                <span th:if="${quiz.durationMinutes != null}" th:text="${' | Duration: ' + quiz.durationMinutes + ' minutes'}"></span>
+            </div>
+        </div>
+        <a th:href="${backUrl}" class="sub-back">
+            <i class="bi bi-arrow-left"></i>
+            <span th:text="${backLabel}">Back to Lesson</span>
+        </a>
+    </div>
+
+    <div class="sub-shell">
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="stat-box">
+                    <div class="stat-num" th:text="${submissions.size()}"></div>
+                    <div class="stat-lbl">Submitted</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="stat-box">
+                    <div class="stat-num" th:text="${totalStudents}"></div>
+                    <div class="stat-lbl">Total Students</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="stat-box">
+                    <div class="stat-num" th:text="${submissions.size() > 0 ? #numbers.formatDecimal(avgGrade, 1, 1) : '-'}"></div>
+                    <div class="stat-lbl">Average Grade</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sub-card">
+            <div class="sub-header">
+                <div class="sub-header-title">Student Results</div>
+                <div class="sub-header-meta" th:text="${submissions.size()} + ' / ' + ${totalStudents} + ' students submitted'"></div>
+            </div>
+            <table class="table table-hover mb-0" style="font-size:14px;">
+                <thead style="background:#f8f7ff;">
+                    <tr>
+                        <th style="padding:12px 16px;color:#667085;font-weight:600;">#</th>
+                        <th style="padding:12px 16px;color:#667085;font-weight:600;">Full Name</th>
+                        <th style="padding:12px 16px;color:#667085;font-weight:600;">Roll Number</th>
+                        <th style="padding:12px 16px;color:#667085;font-weight:600;">Grade</th>
+                        <th style="padding:12px 16px;color:#667085;font-weight:600;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="sub, stat : ${submissions}">
+                        <td style="padding:12px 16px;color:#98a2b3;" th:text="${stat.index + 1}"></td>
+                        <td style="padding:12px 16px;font-weight:600;color:#111827;" th:text="${sub.user.fullName}"></td>
+                        <td style="padding:12px 16px;color:#667085;" th:text="${sub.user.rollNumber}"></td>
+                        <td style="padding:12px 16px;">
+                            <span class="badge-grade"
+                                  th:classappend="${sub.totalGrade >= 8 ? 'grade-high' : (sub.totalGrade >= 5 ? 'grade-mid' : 'grade-low')}"
+                                  th:text="${sub.totalGrade} + '/10'"></span>
+                        </td>
+                        <td style="padding:12px 16px;text-align:right;">
+                            <a th:href="@{/quiz/result/{qid}/user/{uid}(qid=${quiz.quizId},uid=${sub.user.id},returnTo=${'/quiz/' + quiz.quizId + '/submissions'})}" class="btn-view">
+                                <i class="bi bi-eye"></i>
+                                View Result
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(submissions)}">
+                        <td colspan="5" style="text-align:center;padding:3rem;color:#98a2b3;">
+                            No students have submitted this quiz yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</div>
+</html>

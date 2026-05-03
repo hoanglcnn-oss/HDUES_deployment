@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, ${lesson != null and lesson.id != null} ? 'Edit Lesson' : 'New Lesson')}">
+<body>
+<div th:fragment="content">
+
+    <style>
+        .lf-page { background: #f3f1fb; border-radius: 1rem; padding: 1.5rem; border: 1px solid #ece8ff; }
+        .lf-card { background: #fff; border: 1px solid #e8e3fb; border-radius: 0.875rem; box-shadow: 0 2px 8px rgba(100,94,140,0.07); }
+        .lf-label { font-size: 0.8rem; font-weight: 600; color: #64748b; margin-bottom: 0.45rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .lf-input { border-radius: 0.65rem; border: 1px solid #e2e8f0; box-shadow: none; }
+        .lf-input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+        .lf-context-bar { padding: 0.65rem 1rem; background: linear-gradient(135deg,#f5f3ff,#ede9fe); border-radius: 0.75rem; border: 1px solid #ddd6fe; margin-bottom: 1.25rem; }
+        .lf-context-bar span { font-size: 0.82rem; font-weight: 600; color: #7c3aed; }
+        .lf-context-bar strong { font-size: 0.9rem; color: #1f2233; margin-left: 0.4rem; }
+    </style>
+
+    <div class="lf-page">
+        <!-- Breadcrumb / back -->
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <a th:href="@{/training/manage-lessons(subjectId=${selectedSubjectId})}"
+               class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <span class="text-muted">|</span>
+            <span class="text-muted small" th:text="${lesson != null and lesson.id != null} ? 'Editing Lesson' : 'New Lesson (auto numbered)'"></span>
+        </div>
+
+        <!-- Subject context -->
+        <div class="lf-context-bar" th:if="${subject != null}">
+            <i class="bi bi-book"></i>
+            <span>Subject:</span>
+            <strong th:text="${subject.code + ' — ' + subject.name}"></strong>
+        </div>
+
+        <div class="lf-card p-4">
+            <form th:action="@{/training/manage-lessons/save(subjectId=${selectedSubjectId})}"
+                  th:object="${lesson}" method="post">
+
+                <!-- Hidden id for edit mode -->
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="mb-3">
+                    <label class="lf-label">Lesson Title <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text"
+                              th:text="${'Lesson ' + (lesson != null and lesson.lessonOrder != null ? lesson.lessonOrder : 1) + ' -'}">Lesson 1 -</span>
+                        <input type="text"
+                               class="form-control lf-input"
+                               name="titleSuffix"
+                               th:value="${titleSuffix}"
+                               placeholder="e.g. Introduction to Programming"
+                               required />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="lf-label">Description</label>
+                    <textarea th:field="*{description}"
+                              class="form-control lf-input"
+                              rows="5"
+                              placeholder="Brief overview of this lesson..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="lf-label">Overview YouTube Link</label>
+                    <input th:field="*{overviewVideoUrl}"
+                           type="url"
+                           class="form-control lf-input"
+                           placeholder="https://youtube.com/watch?v=... (optional)" />
+                    <div class="form-text" style="color:#64748b;">
+                        This video appears in the lesson Overview tab for students.
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox"
+                                   th:field="*{status}" id="statusSwitch" />
+                            <label class="form-check-label lf-label" for="statusSwitch"
+                                   style="text-transform:none; font-size:0.875rem; color:#475569;">
+                                Active
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" th:field="*{lessonOrder}" />
+                <!-- Title is generated server-side from lessonOrder + titleSuffix -->
+                <input type="hidden" th:field="*{title}" />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/training/manage-lessons(subjectId=${selectedSubjectId})}"
+                       class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Save Lesson
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

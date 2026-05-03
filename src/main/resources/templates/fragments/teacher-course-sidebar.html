@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="shellStyles">
+    <style>
+        .course-ctx-shell {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 0;
+            align-items: start;
+            min-height: calc(100vh - 140px);
+        }
+        @media (max-width: 992px) {
+            .course-ctx-shell { grid-template-columns: 1fr; }
+        }
+        .course-ctx-sidebar {
+            background: #ffffff;
+            border: 1px solid #ece8ff;
+            border-radius: 1rem;
+            padding: 1rem 0.9rem;
+            position: sticky;
+            top: 1rem;
+        }
+        .course-ctx-main-col { min-width: 0; }
+        .cc-side-label { font-size: 0.74rem; font-weight: 800; color: #7c8798; text-transform: uppercase; letter-spacing: 0.06em; }
+        .cc-lesson-list { margin-top: 0.35rem; display: flex; flex-direction: column; gap: 0.35rem; }
+        .cc-lesson-link {
+            display: flex; gap: 0.65rem; align-items: flex-start;
+            padding: 0.65rem 0.75rem; border-radius: 0.85rem;
+            text-decoration: none; border: 1px solid transparent;
+            color: #1f2937; background: #faf9ff;
+            transition: background 0.15s, border-color 0.15s, transform 0.15s;
+        }
+        .cc-lesson-link:hover { background: #f3edff; border-color: #ddd6fe; transform: translateY(-1px); color: #111827; }
+        .cc-lesson-link.active { background: #ede9fe; border-color: #c4b5fd; }
+        .cc-lesson-idx {
+            width: 26px; height: 26px; border-radius: 999px;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #fff; border: 1px solid #ddd6fe; color: #7c3aed;
+            font-size: 0.78rem; font-weight: 900; flex-shrink: 0;
+        }
+        .cc-lesson-name { font-weight: 800; font-size: 0.92rem; line-height: 1.35; }
+        .cc-lesson-meta { font-size: 0.78rem; color: #667085; margin-top: 0.1rem; }
+        .cc-empty { font-size: 0.88rem; color: #98a2b3; padding: 0.5rem 0; }
+    </style>
+</th:block>
+
+<aside th:fragment="sidebar" class="course-ctx-sidebar" th:if="${courseCtxShow}">
+    <div>
+        <div class="cc-side-label">Course content</div>
+        <div style="font-size:0.9rem;font-weight:900;color:#111827;margin-top:0.15rem;"
+             th:text="${courseCtxSelectedSubject != null ? courseCtxSelectedSubject.name : 'Lessons'}">Subject</div>
+        <div style="font-size:0.8rem;color:#667085;margin-top:0.15rem;"
+             th:text="${courseCtxClassRoom != null and courseCtxClassRoom.teacher != null ? 'Instructor: ' + courseCtxClassRoom.teacher.fullName : ''}"></div>
+    </div>
+    <div class="cc-lesson-list" th:if="${courseCtxLessons != null and !courseCtxLessons.isEmpty()}">
+        <a class="cc-lesson-link"
+           th:each="ls : ${courseCtxLessons}"
+           th:href="@{/teacher/classes/{classId}/subjects/{subjectId}/lessons/{lessonId}(classId=${courseCtxClassRoom.id}, subjectId=${courseCtxSelectedSubject.id}, lessonId=${ls.id})}"
+           th:classappend="${courseCtxCurrentLessonId != null and courseCtxCurrentLessonId == ls.id} ? ' active' : ''">
+            <span class="cc-lesson-idx" th:text="${ls.lessonOrder != null ? ls.lessonOrder : ''}">1</span>
+            <span style="min-width:0;">
+                <div class="cc-lesson-name" th:text="${ls.title}">Lesson</div>
+                <div class="cc-lesson-meta" th:text="${ls.materials != null ? (ls.materials.size() + ' materials') : ''}">meta</div>
+            </span>
+        </a>
+    </div>
+    <div class="cc-empty" th:if="${courseCtxLessons == null or courseCtxLessons.isEmpty()}">No lessons available.</div>
+</aside>
+</body>
+</html>

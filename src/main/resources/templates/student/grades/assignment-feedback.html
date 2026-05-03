@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Assignment Feedback')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .af-page { background:#f4f2ff; border-radius:1rem; }
+        .af-hero {
+            padding:1.6rem 1.8rem; color:#fff; background:linear-gradient(135deg,#261b5f 0%,#5b21b6 100%);
+            border-radius:1rem; box-shadow:0 14px 30px rgba(76,29,149,0.18); margin-bottom:1.4rem;
+            display:flex; justify-content:space-between; gap:1rem; align-items:flex-start;
+        }
+        .af-breadcrumb { font-size:0.9rem; color:rgba(255,255,255,0.82); display:flex; align-items:center; gap:0.45rem; margin-bottom:0.75rem; }
+        .af-title { font-size:1.9rem; font-weight:800; letter-spacing:-0.01em; margin:0; }
+        .af-subtitle { font-size:0.98rem; color:rgba(255,255,255,0.92); margin:0.35rem 0 0; }
+        .af-back {
+            display:inline-flex; align-items:center; gap:0.35rem; background:transparent; border:1px solid rgba(255,255,255,0.35);
+            color:#fff; border-radius:0.75rem; padding:0.45rem 0.95rem; font-size:0.92rem; font-weight:700; text-decoration:none;
+        }
+        .af-back:hover { background:rgba(255,255,255,0.25); color:#fff; }
+        .af-card {
+            background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 2px 6px rgba(15,23,42,0.04);
+            padding:1.25rem 1.3rem;
+        }
+        .af-label { font-size:0.76rem; font-weight:800; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.6rem; display:flex; align-items:center; gap:0.35rem; }
+        .af-feedback {
+            white-space:pre-wrap;
+            font-size:0.98rem;
+            line-height:1.75;
+            color:#334155;
+            margin:0;
+        }
+        .af-empty {
+            color:#64748b;
+            background:rgba(255,255,255,0.72);
+            border:2px dashed #ddd6fe;
+            border-radius:1rem;
+            padding:2.25rem 1rem;
+            text-align:center;
+        }
+    </style>
+
+    <div class="af-page">
+        <div class="af-hero">
+            <div>
+                <div class="af-breadcrumb">
+                    <span>Home</span>
+                    <i class="bi bi-chevron-right"></i>
+                    <span>Grades</span>
+                    <i class="bi bi-chevron-right"></i>
+                    <span style="color:#fff;font-weight:700;">Feedback</span>
+                </div>
+                <h1 class="af-title" th:text="${assignment != null && assignment.title != null ? assignment.title : 'Assignment Feedback'}">Assignment Feedback</h1>
+                <p class="af-subtitle"
+                   th:text="${(classRoom != null ? classRoom.code : '') + (subject != null ? ' | ' + subject.name : '') + (lesson != null ? ' | ' + lesson.title : '')}">
+                    Class | Subject | Lesson
+                </p>
+            </div>
+            <div>
+                <a class="af-back" th:href="@{/student/grades}">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to My Grades
+                </a>
+            </div>
+        </div>
+
+        <div class="af-card" th:if="${submission != null and submission.feedback != null and !submission.feedback.isBlank()}">
+            <div class="af-label"><i class="bi bi-chat-left-text"></i> Lecturer feedback</div>
+            <p class="af-feedback" th:text="${submission.feedback}">Feedback text</p>
+        </div>
+
+        <div class="af-empty" th:if="${submission == null or submission.feedback == null or submission.feedback.isBlank()}">
+            No feedback available for this assignment yet.
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Class Details')}">
+
+<body>
+    <div th:fragment="content">
+        <style>
+            .st-page { background: #f4f2ff; border-radius: 1rem; padding: 1.25rem; border: 1px solid #ece8ff; overflow: visible; }
+            .gc-hero {
+                padding: 1.5rem 1.8rem 1.7rem; color: #fff; background: linear-gradient(135deg, #261b5f 0%, #5b21b6 100%);
+                border-radius: 1rem; box-shadow: 0 14px 30px rgba(76, 29, 149, 0.18); display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom: 1.4rem;
+            }
+            .gc-breadcrumb { font-size: 0.9rem; color: rgba(255,255,255,0.82); display:flex; align-items:center; gap:0.45rem; }
+            .gc-hero-main { display:flex; flex-direction:column; gap:0.85rem; }
+            .gc-hero .hero-class-name { font-size: 2.15rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+            .gc-hero-meta { display:flex; flex-wrap:wrap; gap:1rem; font-size:1rem; color:rgba(255,255,255,0.92); }
+            .gc-hero-meta-item { display:inline-flex; align-items:center; gap:0.45rem; font-weight:500; }
+            .gc-hero .hero-back {
+                display:inline-flex; align-items:center; gap:0.35rem; background:transparent; border:1px solid rgba(255,255,255,0.35);
+                color:#fff; border-radius:0.75rem; padding:0.45rem 0.95rem; font-size:0.92rem; font-weight:600; text-decoration:none;
+            }
+            .gc-hero .hero-back:hover { background:rgba(255,255,255,0.25); color:#fff; }
+            /* Nav Tabs */
+            .gc-tabs { background: transparent; padding: 0 0.15rem; border-bottom: 1px solid #dfd9f7; margin-bottom: 1.15rem; }
+            .gc-tabs .nav-link {
+                color:#475467; font-weight:600; font-size:0.97rem; padding:0.8rem 0.4rem; margin-right:1.75rem; border:none;
+                border-bottom:3px solid transparent; border-radius:0; background:transparent; transition: all 0.15s;
+            }
+            .gc-tabs .nav-link:hover { color:#7c3aed; }
+            .gc-tabs .nav-link.active { color:#7c3aed; border-bottom: 3px solid #7c3aed; background: transparent; }
+
+            .cd-body { padding: 0.5rem 0; }
+            .gc-lesson-card, .gc-quiz-card, .gc-info-card, .gc-person-card {
+                background:#fff; border:1px solid #e2e8f0; border-radius:1rem; box-shadow:0 2px 6px rgba(15,23,42,0.04);
+                transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .gc-lesson-card:hover, .gc-quiz-card:hover {
+                box-shadow: 0 12px 30px rgba(76, 29, 149, 0.1);
+                transform: translateY(-4px);
+                border-color: #ddd6fe;
+            }
+            .gc-lesson-card { margin-bottom:1.25rem; overflow:hidden; }
+            .gc-lesson-header {
+                padding:1.1rem 1.35rem; display:flex; justify-content:space-between; align-items:center; background:#fff; border-bottom:1px solid #f1f5f9;
+                transition: background 0.2s ease;
+            }
+            .gc-lesson-order {
+                width: 1.8rem; height: 1.8rem; border-radius: 0.45rem; background: #ede9fe; color: #5b21b6;
+                display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; margin-right: 0.7rem;
+            }
+            .gc-lesson-title { font-weight:700; font-size:1.08rem; color:#111827; margin:0; display:flex; align-items:center; }
+            .gc-lesson-meta { font-size:0.9rem; color:#667085; margin:0 0 0 2.5rem; font-weight:500; }
+            .gc-lesson-body { padding:1.35rem 1.45rem; }
+            .gc-lesson-section { padding-left:2.5rem; }
+            .gc-section-label {
+                font-size:0.76rem; font-weight:700; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.6rem;
+                display:flex; align-items:center; gap:0.35rem;
+            }
+            .gc-summary { font-size:0.97rem; line-height:1.75; color:#475467; margin:0; }
+            .gc-btn {
+                display:inline-flex; align-items:center; gap:0.35rem; font-size:0.88rem; font-weight:600; text-decoration:none; padding:0.5rem 0.9rem;
+                border-radius:0.65rem; border:none; transition:all 0.15s;
+            }
+            .gc-btn-primary { background:linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; }
+            .gc-btn-primary:hover { opacity:0.9; color:#fff; }
+            .gc-btn-soft { background:#fff; color:#111827; border:1px solid #e5e7eb; }
+            .gc-btn-soft:hover { background:#f8fafc; border-color:#d1d5db; color:#111827; }
+            .gc-hero-actions { display:flex; flex-direction:column; gap:0.55rem; align-items:flex-end; }
+            .hero-info-btn {
+                display:inline-flex; align-items:center; justify-content:center;
+                width:2.95rem; height:2.45rem;
+                border:1px solid rgba(255,255,255,0.35); border-radius:0.75rem;
+                color:#fff; background:transparent; cursor:pointer;
+                transition: background 0.15s, transform 0.15s;
+            }
+            .hero-info-btn:hover { background:rgba(255,255,255,0.2); color:#fff; transform:translateY(-1px); }
+            .gc-lesson-card .gc-lesson-chevron { color:#7c3aed; font-size:1.2rem; margin-left:auto; }
+            .gc-empty {
+                text-align:center; padding:3rem 1rem; color:#64748b; border:2px dashed #ddd6fe; border-radius:1rem; background:rgba(255,255,255,0.72);
+            }
+            .gc-empty h5 { font-size:1.12rem; color:#334155; margin-bottom:0.35rem; }
+            .gc-empty p { font-size:0.94rem; margin:0; color:#667085; }
+            .gc-quiz-card { padding:1.2rem 1.25rem; margin-bottom:1rem; }
+            .gc-quiz-top { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:0.85rem; }
+            .gc-quiz-title { font-size:1rem; font-weight:700; color:#111827; margin-bottom:0.25rem; }
+            .gc-quiz-meta { font-size:0.9rem; color:#667085; margin:0; line-height:1.7; }
+            .gc-quiz-actions { display:flex; flex-wrap:wrap; gap:0.6rem; }
+            .gc-people-section { margin-bottom:1.5rem; }
+            .gc-person-card { display:flex; align-items:center; gap:0.75rem; padding:0.85rem 1rem; margin-bottom:0.6rem; }
+            .gc-person-avatar { width:40px; height:40px; border-radius:999px; background:#7c3aed; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; }
+            .gc-person-avatar.teacher { background:#0891b2; }
+            .gc-person-info .person-name { font-weight:600; font-size:0.98rem; color:#111827; margin-bottom:0.1rem; }
+            .gc-person-info .person-email { font-size:0.9rem; color:#667085; margin:0; }
+            /* ── Class Info tab (redesigned) ───────────────────────── */
+            .ci-wrap { display:flex; flex-direction:column; gap:1.25rem; }
+            .ci-stats {
+                display:grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap:0.85rem;
+            }
+            @media (max-width: 992px) { .ci-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+            @media (max-width: 480px) { .ci-stats { grid-template-columns: 1fr; } }
+            .ci-stat {
+                background:#fff; border:1px solid #e8e0ff; border-radius:1rem; padding:1rem 1.1rem;
+                display:flex; gap:0.85rem; align-items:flex-start;
+                box-shadow:0 2px 8px rgba(91, 33, 182, 0.06);
+                transition: transform 0.15s, box-shadow 0.15s;
+            }
+            .ci-stat:hover { transform: translateY(-2px); box-shadow:0 8px 20px rgba(91, 33, 182, 0.1); }
+            .ci-stat-ico {
+                width:2.5rem; height:2.5rem; border-radius:0.85rem; flex-shrink:0;
+                display:flex; align-items:center; justify-content:center;
+                background:linear-gradient(135deg, #ede9fe 0%, #ddd6fe 100%);
+                color:#5b21b6; font-size:1.1rem;
+            }
+            .ci-stat-body { min-width:0; display:flex; flex-direction:column; gap:0.2rem; }
+            .ci-stat-lab { font-size:0.72rem; font-weight:700; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; }
+            .ci-stat-val { font-size:1.05rem; font-weight:800; color:#1e1b4b; letter-spacing:-0.02em; line-height:1.25; word-break:break-word; }
+            .ci-stat-sub { font-size:0.82rem; color:#64748b; font-weight:500; }
+            .ci-meter {
+                height:6px; border-radius:999px; background:#ede9fe; overflow:hidden; margin-top:0.45rem; max-width:140px;
+            }
+            .ci-meter-fill {
+                height:100%; border-radius:999px;
+                background:linear-gradient(90deg, #7c3aed, #a78bfa);
+            }
+            .ci-panels {
+                display:grid;
+                grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+                gap:1rem;
+                align-items:start;
+            }
+            @media (max-width: 900px) { .ci-panels { grid-template-columns: 1fr; } }
+            .ci-panel {
+                background:#fff; border:1px solid #e2e8f0; border-radius:1rem; padding:1.25rem 1.35rem;
+                box-shadow:0 2px 8px rgba(15, 23, 42, 0.04);
+            }
+            .ci-panel--subjects { background:linear-gradient(180deg, #ffffff 0%, #faf8ff 100%); border-color:#e8e0ff; }
+            .ci-h {
+                font-size:0.78rem; font-weight:800; color:#5b21b6; text-transform:uppercase; letter-spacing:0.07em;
+                margin:0 0 1rem; display:flex; align-items:center; gap:0.45rem;
+            }
+            .ci-h i { font-size:1rem; opacity:0.9; }
+            .ci-person {
+                display:flex; align-items:center; gap:0.9rem; padding:0.85rem 1rem;
+                border-radius:0.9rem; background:#f8f7ff; border:1px solid #ede9fe;
+            }
+            .ci-avatar {
+                width:48px; height:48px; border-radius:999px; flex-shrink:0;
+                display:flex; align-items:center; justify-content:center;
+                font-weight:800; font-size:1.05rem; color:#fff;
+                background:linear-gradient(135deg, #0891b2, #06b6d4);
+            }
+            .ci-person-name { font-weight:700; font-size:1rem; color:#0f172a; margin:0 0 0.15rem; }
+            .ci-person-email { font-size:0.88rem; color:#64748b; margin:0; word-break:break-all; }
+            .ci-muted { font-size:0.9rem; color:#94a3b8; margin:0; }
+            .ci-chips { display:flex; flex-wrap:wrap; gap:0.5rem; }
+            .ci-chip {
+                display:inline-flex; align-items:center; gap:0.35rem;
+                padding:0.45rem 0.85rem; border-radius:999px; font-size:0.88rem; font-weight:600;
+                background:#fff; color:#5b21b6; border:1px solid #ddd6fe;
+                box-shadow:0 1px 2px rgba(91, 33, 182, 0.06);
+            }
+            .ci-chip i { font-size:0.85rem; opacity:0.85; }
+            .ci-badge {
+                display:inline-flex; align-items:center; padding:0.35rem 0.75rem; border-radius:999px;
+                font-size:0.82rem; font-weight:700;
+            }
+            .ci-badge--ok { background:#ecfdf3; color:#027a48; border:1px solid #a7f3d0; }
+            .ci-badge--off { background:#f1f5f9; color:#64748b; border:1px solid #e2e8f0; }
+
+            /* ── Slide-in Drawer ──────────────────────────────── */
+            .cd-drawer-overlay {
+                position: fixed; inset: 0; z-index: 1040;
+                background: rgba(15, 10, 40, 0.35);
+                backdrop-filter: blur(2px);
+                opacity: 0; pointer-events: none;
+                transition: opacity 0.25s ease;
+            }
+            .cd-drawer-overlay.is-open { opacity: 1; pointer-events: auto; }
+            .cd-drawer {
+                position: fixed; top: 0; right: 0; bottom: 0; z-index: 1045;
+                width: 360px; max-width: 90vw;
+                background: #fff;
+                border-left: 1px solid #ede9ff;
+                box-shadow: -8px 0 40px rgba(76, 29, 149, 0.15);
+                transform: translateX(100%);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+                display: flex; flex-direction: column;
+                overflow: hidden;
+            }
+            .cd-drawer.is-open { transform: translateX(0); }
+            .cd-drawer-header {
+                padding: 1.1rem 1.25rem;
+                border-bottom: 1px solid #ede9ff;
+                background: #faf8ff;
+                display: flex; align-items: center; justify-content: space-between;
+                flex-shrink: 0;
+            }
+            .cd-drawer-title { font-size: 0.9rem; font-weight: 800; color: #2d2460; display: flex; align-items: center; gap: 0.5rem; }
+            .cd-drawer-title i { color: #7c3aed; }
+            .cd-drawer-body { padding: 1.25rem; overflow-y: auto; flex: 1; }
+            .cd-drawer-close { background: none; border: none; font-size: 1.1rem; color: #667085; cursor: pointer; padding: 0.25rem; border-radius: 0.35rem; }
+            .cd-drawer-close:hover { background: #f3edff; color: #7c3aed; }
+            .cd-form-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+            .cd-label { display: block; font-size: 0.86rem; font-weight: 600; color: #475467; margin-bottom: 0.3rem; }
+            .cd-input, .cd-textarea {
+                width: 100%; border: 1px solid #d0d5dd; border-radius: 0.6rem; padding: 0.65rem 0.85rem; font-size: 0.95rem; color: #111827; background: #fff;
+            }
+            .cd-textarea { min-height: 100px; resize: vertical; }
+            .cd-input:focus, .cd-textarea:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12); }
+
+            /* ── Class Overview Modal ── */
+            .co-overlay {
+                position: fixed; inset: 0; z-index: 1050;
+                background: rgba(15, 10, 40, 0.45); backdrop-filter: blur(5px);
+                opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+                display: flex; align-items: center; justify-content: center; padding: 1rem;
+            }
+            .co-overlay.is-open { opacity: 1; pointer-events: auto; }
+            .co-modal {
+                background: #fff; border-radius: 1rem;
+                border: 1px solid #e9e2ff;
+                box-shadow: 0 26px 70px rgba(76, 29, 149, 0.28), 0 6px 20px rgba(15, 23, 42, 0.12);
+                width: 100%; max-width: 560px; max-height: min(82vh, 700px);
+                display: flex; flex-direction: column; overflow: hidden;
+                transform: translateY(16px) scale(0.97);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .co-overlay.is-open .co-modal { transform: translateY(0) scale(1); }
+            .co-header {
+                padding: 0.95rem 1.2rem;
+                background: linear-gradient(135deg, #261b5f 0%, #5b21b6 100%);
+                color: #fff; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+            }
+            .co-title { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+            .co-close {
+                width: 32px; height: 32px; border-radius: 0.5rem; background: rgba(255,255,255,0.15);
+                border: 1px solid rgba(255,255,255,0.3); color: #fff; font-size: 1rem; cursor: pointer;
+                display: flex; align-items: center; justify-content: center; transition: background 0.15s; flex-shrink: 0;
+            }
+            .co-close:hover { background: rgba(255,255,255,0.28); }
+            .co-tabs { display: flex; background: #f7f4ff; border-bottom: 1px solid #ede9ff; flex-shrink: 0; }
+            .co-tab {
+                flex: 1; padding: 0.8rem 1rem; font-size: 0.94rem; font-weight: 800; color: #667085;
+                background: transparent; border: none; border-bottom: 3px solid transparent; cursor: pointer;
+                display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+                transition: color 0.15s, border-color 0.15s;
+            }
+            .co-tab:hover { color: #7c3aed; }
+            .co-tab.active { color: #7c3aed; border-bottom-color: #7c3aed; background: #fff; }
+            .co-body { padding: 1rem 1.15rem 1.15rem; overflow-y: auto; flex: 1; }
+            .co-section { margin-bottom: 1.15rem; }
+            .co-section:last-child { margin-bottom: 0; }
+            .co-section-label {
+                font-size: 0.76rem; font-weight: 800; color: #7c8798; text-transform: uppercase;
+                letter-spacing: 0.06em; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.35rem;
+            }
+            .co-person-card {
+                display: flex; align-items: center; gap: 0.7rem; padding: 0.65rem 0.85rem;
+                background: #faf9ff; border: 1px solid #e9e2ff; border-radius: 0.85rem; margin-bottom: 0.5rem;
+            }
+            .co-avatar {
+                width: 38px; height: 38px; border-radius: 50%; background: #7c3aed; color: #fff;
+                font-weight: 700; font-size: 0.84rem; display: flex; align-items: center;
+                justify-content: center; flex-shrink: 0;
+            }
+            .co-avatar.teacher { background: #0891b2; }
+            .co-person-name { font-weight: 700; font-size: 0.95rem; color: #111827; margin-bottom: 0.05rem; }
+            .co-person-email { font-size: 0.86rem; color: #667085; line-height: 1.35; }
+            .co-person-role {
+                margin-left: auto; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.55rem;
+                border-radius: 999px; background: #ede9fe; color: #5b21b6;
+            }
+            .co-info-row {
+                display: flex; justify-content: space-between; align-items: flex-start;
+                padding: 0.75rem 0; border-bottom: 1px solid #eef2f7;
+            }
+            .co-info-row:last-child { border-bottom: none; padding-bottom: 0; }
+            .co-info-label { font-size: 0.82rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; }
+            .co-info-value { font-size: 0.98rem; color: #111827; font-weight: 700; text-align: end; }
+            @media (max-width: 768px) {
+                .gc-hero-actions { width: 100%; align-items: stretch; }
+                .hero-info-btn, .gc-hero .hero-back { width: 100%; justify-content: center; }
+                .co-modal { max-height: 86vh; }
+            }
+        </style>
+
+        <div class="st-page">
+
+            <!-- HERO BANNER -->
+            <div class="gc-hero">
+                <div class="gc-hero-main">
+                    <div class="gc-breadcrumb">
+                        <span>Home</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span>Classes</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span style="color:#fff;font-weight:600;">Class Details</span>
+                    </div>
+                    <h1 class="hero-class-name" th:text="${classRoom.code}">Class Code</h1>
+                    <div class="gc-hero-meta">
+                        <div class="gc-hero-meta-item" th:if="${selectedSubject != null}">
+                            <i class="bi bi-book-copy"></i>
+                            <span th:text="${'Subject: ' + selectedSubject.name}">Subject</span>
+                        </div>
+                        <div class="gc-hero-meta-item" th:if="${selectedSubject != null and classSubjectTeachers != null}">
+                            <i class="bi bi-person-check"></i>
+                            <span th:each="a : ${classSubjectTeachers}"
+                                  th:if="${a.subject != null and a.subject.id == selectedSubject.id and a.teacher != null}"
+                                  th:text="${'Instructor: ' + a.teacher.fullName}">
+                                Instructor
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="gc-hero-actions">
+                    <button class="hero-info-btn" onclick="openClassOverview()" aria-label="Open class overview">
+                        <i class="bi bi-info-circle"></i>
+                    </button>
+                    <a th:href="@{/}" class="hero-back">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to My Classes
+                    </a>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT (Lessons) -->
+            <div class="cd-body">
+                <div class="mb-4">
+                    <h5 style="font-weight: 800; color: #1e1b4b; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="bi bi-journal-bookmark-fill" style="color: #7c3aed;"></i>
+                        Course Content
+                    </h5>
+                </div>
+
+                <div id="lessons"
+                     th:attr="data-class-id=${classRoom.id}, data-subject-id=${selectedSubject != null ? selectedSubject.id : ''}">
+                    <div th:if="${lessons == null or lessons.isEmpty()}" class="gc-empty">
+                        <h5>No lessons yet</h5>
+                        <p>Lessons will appear here once they are added for this class.</p>
+                    </div>
+
+                    <th:block th:if="${lessons != null and not lessons.isEmpty()}" th:each="lesson : ${lessons}">
+                        <div class="gc-lesson-card">
+                            <div class="gc-lesson-header">
+                                <div class="gc-lesson-title-wrap">
+                                    <div class="gc-lesson-title">
+                                        <span class="gc-lesson-order" th:text="${lesson.lessonOrder != null ? lesson.lessonOrder : 1}">1</span>
+                                        <span th:text="${lesson.title}">Lesson Title</span>
+                                    </div>
+                                    <p class="gc-lesson-meta" th:text="${selectedSubject != null ? selectedSubject.name : (lesson.subject != null ? lesson.subject.name : 'General')}">Subject</p>
+                                </div>
+                                <a class="gc-btn gc-btn-soft"
+                                   th:href="${selectedSubject != null} ? @{/teacher/classes/{classId}/subjects/{subjectId}/lessons/{lessonId}(classId=${classRoom.id}, subjectId=${selectedSubject.id}, lessonId=${lesson.id})} : @{/teacher/classes/{classId}/lessons/{lessonId}(classId=${classRoom.id}, lessonId=${lesson.id})}">
+                                    Open Lesson
+                                </a>
+                            </div>
+                            <div class="gc-lesson-body">
+                                <div class="gc-lesson-section">
+                                    <div class="gc-section-label"><i class="bi bi-card-text"></i> Summary</div>
+                                    <p style="font-size:0.97rem; line-height:1.75; color:#475467; margin-bottom:0;"
+                                       th:text="${lesson.description != null and !lesson.description.isBlank() ? #strings.abbreviate(lesson.description, 160) : 'No description yet.'}">
+                                        Lesson summary
+                                    </p>
+                                </div>
+                                <!-- Teacher action buttons -->
+                                <div class="gc-lesson-actions" style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid #f3f4f6; display:flex; flex-wrap:wrap; gap:0.5rem;">
+                                    <a th:href="@{/materials/lesson/{lessonId}/class/{classId}(lessonId=${lesson.id}, classId=${classRoom.id})}"
+                                       class="gc-btn gc-btn-soft" style="font-size:0.8rem; padding:0.35rem 0.75rem; background:#f8fafc;">
+                                        <i class="bi bi-file-earmark-plus" style="color:#7c3aed"></i> Add Material
+                                    </a>
+                                    <button type="button" class="gc-btn gc-btn-soft" style="font-size:0.8rem; padding:0.35rem 0.75rem; background:#f8fafc; cursor:pointer;"
+                                       th:data-lesson-id="${lesson.id}"
+                                       onclick="openAddAssignment(this.dataset.lessonId)">
+                                        <i class="bi bi-clipboard-plus" style="color:#7c3aed"></i> Add Assignment
+                                    </button>
+                                    <a th:href="@{/quiz/create(classId=${classRoom.id}, subjectId=${selectedSubject != null ? selectedSubject.id : (lesson.subject != null ? lesson.subject.id : null)}, lessonId=${lesson.id})}"
+                                       class="gc-btn gc-btn-soft" style="font-size:0.8rem; padding:0.35rem 0.75rem; background:#f8fafc;">
+                                        <i class="bi bi-list-check" style="color:#7c3aed"></i> Create Quiz
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>                </div>
+            </div>
+
+            <!-- ══ CLASS OVERVIEW MODAL ══ -->
+            <div class="co-overlay" id="coOverlay" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+                <div class="co-modal">
+                    <div class="co-header">
+                        <div class="co-title" id="coTitle">
+                            <i class="bi bi-grid-3x3-gap"></i>
+                            Class Overview
+                        </div>
+                        <button class="co-close" onclick="closeClassOverview()" aria-label="Close">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    <div class="co-tabs">
+                        <button class="co-tab active" id="coTabPeople" onclick="switchCoTab('people')">
+                            <i class="bi bi-people"></i> People
+                        </button>
+                        <button class="co-tab" id="coTabInfo" onclick="switchCoTab('info')">
+                            <i class="bi bi-info-circle"></i> Info
+                        </button>
+                    </div>
+                    <div class="co-body">
+                        <!-- People tab -->
+                        <div class="co-tab-pane" id="coPanePeople">
+                            <div class="co-section">
+                                <div class="co-section-label"><i class="bi bi-mortarboard"></i> Teachers</div>
+                                <th:block th:if="${selectedSubject != null and classSubjectTeachers != null}">
+                                    <th:block th:each="a : ${classSubjectTeachers}">
+                                        <th:block th:if="${a.teacher != null and a.subject != null and selectedSubject != null and a.subject.id == selectedSubject.id}">
+                                            <div class="co-person-card">
+                                                <div class="co-avatar teacher" th:text="${#strings.substring(a.teacher.fullName, 0, 1)}">T</div>
+                                                <div>
+                                                    <div class="co-person-name" th:text="${a.teacher.fullName}">Teacher</div>
+                                                    <div class="co-person-email" th:text="${a.teacher.email}">teacher@email.com</div>
+                                                </div>
+                                                <span class="co-person-role" th:text="${selectedSubject.name}">Teacher</span>
+                                            </div>
+                                        </th:block>
+                                    </th:block>
+                                </th:block>
+                                <th:block th:if="${selectedSubject == null or classSubjectTeachers == null or #lists.isEmpty(classSubjectTeachers)}">
+                                    <p style="font-size:0.85rem; color:#94a3b8;">No teacher assigned for this subject.</p>
+                                </th:block>
+                            </div>
+                            <div class="co-section">
+                                <div class="co-section-label">
+                                    <i class="bi bi-people"></i> Students
+                                    (<span th:text="${classRoom.students.size()}">0</span>)
+                                </div>
+                                <th:block th:if="${not #lists.isEmpty(classRoom.students)}">
+                                    <th:block th:each="student : ${classRoom.students}">
+                                        <div class="co-person-card">
+                                            <div class="co-avatar" th:text="${#strings.substring(student.fullName, 0, 1)}">S</div>
+                                            <div>
+                                                <div class="co-person-name" th:text="${student.fullName}">Student Name</div>
+                                                <div class="co-person-email" th:text="${student.email}">student@email.com</div>
+                                            </div>
+                                        </div>
+                                    </th:block>
+                                </th:block>
+                                <th:block th:if="${#lists.isEmpty(classRoom.students)}">
+                                    <p style="font-size:0.85rem; color:#94a3b8;">No students enrolled yet.</p>
+                                </th:block>
+                            </div>
+                        </div>
+                        <!-- Info tab -->
+                        <div class="co-tab-pane" id="coPaneInfo" style="display:none;">
+                            <div class="co-section">
+                                <div class="co-info-row">
+                                    <span class="co-info-label">Class Code</span>
+                                    <span class="co-info-value" th:text="${classRoom.code}">CODE</span>
+                                </div>
+                                <div class="co-info-row">
+                                    <span class="co-info-label">Semester</span>
+                                    <span class="co-info-value" th:text="${classRoom.semester != null ? classRoom.semester.value : 'N/A'}">Semester</span>
+                                </div>
+                                <div class="co-info-row">
+                                    <span class="co-info-label">Teacher</span>
+                                    <span class="co-info-value">
+                                        <th:block th:if="${selectedSubject != null and classSubjectTeachers != null}">
+                                            <th:block th:each="a : ${classSubjectTeachers}">
+                                                <th:block th:if="${a.teacher != null and a.subject != null and selectedSubject != null and a.subject.id == selectedSubject.id}">
+                                                    <th:block th:text="${a.teacher.fullName}"></th:block>
+                                                </th:block>
+                                            </th:block>
+                                        </th:block>
+                                        <th:block th:if="${selectedSubject == null or classSubjectTeachers == null or #lists.isEmpty(classSubjectTeachers)}">
+                                            Not assigned
+                                        </th:block>
+                                    </span>
+                                </div>
+                                <div class="co-info-row">
+                                    <span class="co-info-label">Status</span>
+                                    <span class="co-info-value">
+                                        <span class="badge" th:classappend="${classRoom.status} ? 'bg-success' : 'bg-secondary'" th:text="${classRoom.status} ? 'Active' : 'Inactive'">Active</span>
+                                    </span>
+                                </div>
+                                <div class="co-info-row">
+                                    <span class="co-info-label">Capacity</span>
+                                    <span class="co-info-value">
+                                        <th:block th:text="${classRoom.students.size()}">0</th:block> / <th:block th:text="${classRoom.capacity}">30</th:block> students
+                                    </span>
+                                </div>
+                                <div class="co-info-row">
+                                    <span class="co-info-label">Subjects</span>
+                                    <span class="co-info-value">
+                                        <th:block th:text="${selectedSubject != null ? selectedSubject.name : 'Not assigned'}">Subject</th:block>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Add Assignment Drawer ──────────────────────── -->
+            <div class="cd-drawer-overlay" id="addAssignmentOverlay" onclick="closeAddAssignment()"></div>
+            <div class="cd-drawer" id="addAssignmentDrawer">
+            <div class="cd-drawer-header">
+                <span class="cd-drawer-title">
+                    <i class="bi bi-clipboard-plus"></i>
+                    Add Assignment
+                </span>
+                <button class="cd-drawer-close" onclick="closeAddAssignment()" aria-label="Close">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="cd-drawer-body">
+                <form id="addAssignmentForm" method="post">
+                    <input type="hidden" name="subjectId" th:value="${selectedSubject != null ? selectedSubject.id : ''}" />
+
+                    <div class="cd-form-grid">
+                        <div>
+                            <label class="cd-label" for="aaTitle">Title</label>
+                            <input class="cd-input" type="text" name="title" id="aaTitle" required placeholder="Assignment title" />
+                        </div>
+                        <div>
+                            <label class="cd-label" for="aaDeadline">Deadline</label>
+                            <input class="cd-input" type="datetime-local" name="deadline" id="aaDeadline" />
+                        </div>
+                        <div>
+                            <label class="cd-label" for="aaMaxScore">Max score</label>
+                            <input class="cd-input" type="number" name="maxScore" id="aaMaxScore" min="0" placeholder="10" />
+                        </div>
+                        <div>
+                            <label class="cd-label" for="aaDescription">Description</label>
+                            <textarea class="cd-textarea" name="description" id="aaDescription" placeholder="Enter assignment requirements, instructions..." maxlength="2000"></textarea>
+                            <small class="text-muted" style="font-size:0.75rem;"><span id="aaDescCounter">0 / 2000</span> characters</small>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: 0.5rem;">
+                        <button type="button" class="gc-btn gc-btn-soft" onclick="closeAddAssignment()">Cancel</button>
+                        <button type="submit" class="gc-btn gc-btn-primary"><i class="bi bi-check-circle"></i> Save</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+        // Set min datetime on deadline inputs
+        document.querySelectorAll('input[type="datetime-local"][name="deadline"]').forEach(function(input) {
+            var now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            input.min = now.toISOString().slice(0, 16);
+        });
+
+        // Char counter for description
+        var aaDesc = document.getElementById('aaDescription');
+        if (aaDesc) {
+            aaDesc.addEventListener('input', function() {
+                var counter = document.getElementById('aaDescCounter');
+                if (counter) counter.textContent = this.value.length + ' / 2000';
+            });
+        }
+
+        function openClassOverview() {
+            document.getElementById('coOverlay').classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeClassOverview() {
+            document.getElementById('coOverlay').classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+        function switchCoTab(tab) {
+            var capitalized = tab.charAt(0).toUpperCase() + tab.slice(1);
+            document.querySelectorAll('.co-tab').forEach(function(t) { t.classList.remove('active'); });
+            document.querySelectorAll('.co-tab-pane').forEach(function(p) { p.style.display = 'none'; });
+            document.getElementById('coTab' + capitalized).classList.add('active');
+            document.getElementById('coPane' + capitalized).style.display = '';
+        }
+        document.getElementById('coOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeClassOverview();
+        });
+        function navigateToLesson(el) {
+            var lessonId = el.dataset.lessonId;
+            var classId = document.getElementById('lessons').dataset.classId;
+            var subjectId = document.getElementById('lessons').dataset.subjectId || null;
+            var url = '/teacher/classes/' + classId + '/subjects/' + subjectId + '/lessons/' + lessonId;
+            window.location = url;
+        }
+        function openAddAssignment(lessonId) {
+            var classId = document.getElementById('lessons').dataset.classId;
+            var subjectId = document.getElementById('lessons').dataset.subjectId || null;
+            var actionUrl = '/teacher/classes/' + classId + '/lessons/' + lessonId + '/assignments/add';
+            if (subjectId) actionUrl += '?subjectId=' + subjectId;
+            document.getElementById('addAssignmentForm').action = actionUrl;
+            document.getElementById('addAssignmentDrawer').classList.add('is-open');
+            document.getElementById('addAssignmentOverlay').classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeAddAssignment() {
+            document.getElementById('addAssignmentDrawer').classList.remove('is-open');
+            document.getElementById('addAssignmentOverlay').classList.remove('is-open');
+            document.body.style.overflow = '';
+            document.getElementById('addAssignmentForm').reset();
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeClassOverview();
+                closeAddAssignment();
+            }
+        });
+        </script>
+    </div>
+</body>
+
+</html>

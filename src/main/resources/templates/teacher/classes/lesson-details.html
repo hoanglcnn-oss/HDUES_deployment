@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::content}, 'Lesson Details')}">
+<body>
+<div th:fragment="content">
+    <style>
+        .ld-shell { background: #f4f2ff; border-radius: 1rem; border: none; padding: 0; overflow: hidden; }
+        .ld-topbar {
+            position: sticky; top: 0; z-index: 10;
+            background: linear-gradient(135deg, #261b5f 0%, #5b21b6 100%);
+            color: #fff;
+            padding: 0.9rem 1.1rem;
+            box-shadow: 0 10px 26px rgba(76, 29, 149, 0.18);
+        }
+        .ld-topbar-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+        .ld-topbar-actions { display:flex; align-items:center; gap:0.5rem; flex-shrink:0; }
+        .ld-crumb { font-size: 0.85rem; color: rgba(255,255,255,0.85); display:flex; align-items:center; gap:0.45rem; }
+        .ld-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; margin: 0.25rem 0 0; }
+        .ld-sub { font-size: 0.92rem; opacity: 0.92; margin: 0.15rem 0 0; }
+        .ld-back {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            border: 1px solid rgba(255,255,255,0.35); color: #fff; border-radius: 0.75rem;
+            padding: 0.45rem 0.95rem; font-size: 0.92rem; font-weight: 700; text-decoration: none;
+            background: rgba(255,255,255,0.04);
+        }
+        .ld-back:hover { background: rgba(255,255,255,0.18); color:#fff; }
+
+        .ld-grid { display:grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100vh - 120px); }
+        .ld-main { padding: 1rem; }
+        .ld-player-card{
+            background:#0b1020;
+            border-radius:1rem;
+            overflow:hidden;
+            border:1px solid rgba(124,58,237,0.25);
+            box-shadow:0 18px 40px rgba(15,23,42,0.18);
+        }
+        .ld-player-top { padding:0.85rem 1rem; background: rgba(255,255,255,0.06); color:#fff; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; }
+        .ld-player-title { font-weight:900; font-size:0.98rem; margin:0; }
+        .ld-player-actions { display:flex; gap:0.5rem; flex-wrap:wrap; }
+        .ld-pill {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.35rem 0.65rem; border-radius:999px;
+            font-size:0.78rem; font-weight:800; text-decoration:none;
+            background: rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.22);
+            cursor: pointer;
+        }
+        .ld-pill:hover { background: rgba(255,255,255,0.18); color:#fff; }
+        .ld-pill:focus { outline: none; box-shadow: 0 0 0 3px rgba(124,58,237,0.25); }
+        .ld-iframe-wrap { position:relative; width:100%; aspect-ratio: 16/9; background:#0b1020; }
+        .ld-iframe-wrap iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+        .ld-player-empty{
+            padding: 2.2rem 1.2rem; color: rgba(255,255,255,0.9);
+            display:flex; align-items:center; justify-content:center; text-align:center;
+        }
+
+        .ld-tabs { margin-top: 1rem; background:#fff; border-radius: 1rem; border:1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); overflow:hidden; }
+        .ld-tabs .nav { padding: 0.35rem 0.6rem 0; border-bottom: 1px solid #eef2f7; }
+        .ld-tabs .nav-link{
+            border: none; border-bottom: 3px solid transparent; border-radius:0.75rem 0.75rem 0 0;
+            font-weight:900; font-size:0.9rem; color:#475467;
+            padding:0.75rem 0.85rem;
+            background:transparent;
+        }
+        .ld-tabs .nav-link.active { color:#7c3aed; border-bottom-color:#7c3aed; background:#faf9ff; }
+        .ld-pane { padding: 1rem 1.05rem 1.05rem; }
+        .ld-section-title { font-size:0.74rem; font-weight:900; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.75rem; }
+        .ld-description { color:#475467; font-size:0.98rem; line-height:1.8; white-space:pre-line; }
+
+        .ld-item { display:flex; align-items:flex-start; gap:0.75rem; padding: 0.9rem 0; border-bottom:1px solid #eef2f7; }
+        .ld-item:last-child { border-bottom:none; padding-bottom:0; }
+        .ld-icon {
+            width: 2.15rem; height: 2.15rem; border-radius: 0.7rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: #f3edff; color: #7c3aed; flex-shrink: 0;
+        }
+        .ld-item-title { font-weight:900; color:#111827; font-size:0.98rem; margin-bottom:0.2rem; }
+        .ld-item-meta { color:#667085; font-size:0.9rem; margin-bottom:0.35rem; }
+        .ld-actions { display:flex; gap:0.5rem; flex-wrap:wrap; }
+        .ld-btn{
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.45rem 0.85rem; border-radius:0.65rem;
+            font-size:0.88rem; font-weight:900; text-decoration:none;
+            border:1px solid transparent;
+        }
+        .ld-btn-primary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color:#fff; }
+        .ld-btn-primary:hover { color:#fff; opacity:0.92; }
+        .ld-btn-soft { background:#fff; color:#111827; border-color:#ddd6fe; }
+        .ld-btn-soft:hover { background:#faf9ff; }
+        .ld-btn-danger { background:#fff1f2; color:#b42318; border-color:#fecdd3; }
+        .ld-empty { color:#667085; font-size:0.98rem; }
+
+        .ld-action-bar {
+            background:#faf9ff;
+            border:1px solid #ece8ff;
+            border-radius:0.95rem;
+            padding:0.85rem 0.95rem;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:0.75rem;
+            margin-bottom:0.75rem;
+        }
+        .ld-action-title { font-size:0.74rem; font-weight:900; color:#7c8798; text-transform:uppercase; letter-spacing:0.06em; margin:0; }
+        .ld-action-hint { font-size:0.86rem; color:#667085; margin:0.15rem 0 0; }
+
+        .ld-form-card {
+            background:#fff; border-radius:1rem; border:1px solid #e2e8f0; box-shadow:0 2px 6px rgba(15,23,42,0.04);
+            padding: 1.05rem 1.05rem; margin-bottom:1rem;
+        }
+        .ld-form-grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:0.9rem; }
+        .ld-form-grid .full { grid-column: 1 / -1; }
+        .ld-label { display:block; font-size:0.84rem; font-weight:900; color:#475467; margin-bottom:0.35rem; }
+        .ld-input, .ld-textarea {
+            width:100%; border:1px solid #d0d5dd; border-radius:0.8rem; padding:0.75rem 0.9rem;
+            font-size:0.95rem; color:#111827; background:#fff;
+        }
+        .ld-textarea { min-height:120px; resize:vertical; }
+        .ld-input:focus, .ld-textarea:focus { outline:none; border-color:#7c3aed; box-shadow:0 0 0 3px rgba(124,58,237,0.12); }
+        .ld-form-actions { margin-top:1rem; display:flex; justify-content:flex-end; }
+
+        /* Assignments table */
+        .ld-assign-card {
+            background:#fff;
+            border:1px solid #e8e0ff;
+            border-radius:1rem;
+            overflow:hidden;
+            box-shadow:0 4px 24px rgba(91, 33, 182, 0.07);
+        }
+        .ld-assign-card__head {
+            padding:0.65rem 1rem;
+            background:linear-gradient(135deg, #f5f3ff 0%, #faf8ff 50%, #fff 100%);
+            border-bottom:1px solid #ede9fe;
+            font-size:0.7rem;
+            font-weight:800;
+            color:#5b21b6;
+            text-transform:uppercase;
+            letter-spacing:0.07em;
+            display:flex;
+            align-items:center;
+            gap:0.45rem;
+        }
+        .ld-assign-card__head i { font-size:1rem; opacity:0.9; }
+        .ld-assign-table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+        .ld-assign-table thead th {
+            text-align:left;
+            padding:0.75rem 1rem;
+            font-size:0.68rem;
+            font-weight:800;
+            color:#64748b;
+            text-transform:uppercase;
+            letter-spacing:0.06em;
+            background:#fafaff;
+            border-bottom:1px solid #ede9fe;
+            white-space:nowrap;
+        }
+        .ld-assign-table thead th:last-child { text-align:right; }
+        .ld-assign-table tbody tr {
+            border-bottom:1px solid #f1f5f9;
+            transition: background 0.15s ease;
+        }
+        .ld-assign-table tbody tr:last-child { border-bottom:none; }
+        .ld-assign-table tbody tr:hover { background:#fbfaff; }
+        .ld-assign-table tbody tr.ld-assign-row--locked {
+            background:linear-gradient(90deg, rgba(237, 233, 254, 0.45) 0%, #fff 12%);
+        }
+        .ld-assign-table tbody tr.ld-assign-row--locked:hover { background:linear-gradient(90deg, rgba(237, 233, 254, 0.55) 0%, #faf8ff 14%); }
+        .ld-assign-table td { padding:0.95rem 1rem; vertical-align:middle; color:#334155; }
+        .ld-assign-table td:last-child { text-align:right; }
+        .ld-assign-title-cell { display:flex; align-items:flex-start; gap:0.55rem; min-width:0; }
+        .ld-assign-title-ico {
+            flex-shrink:0;
+            width:2rem; height:2rem;
+            border-radius:0.65rem;
+            display:inline-flex; align-items:center; justify-content:center;
+            background:linear-gradient(135deg, #ede9fe, #f5f3ff);
+            color:#6d28d9;
+            font-size:0.95rem;
+        }
+        .ld-assign-row--locked .ld-assign-title-ico { background:#f1f0ff; color:#7c3aed; }
+        .ld-assign-title-text { font-weight:800; color:#0f172a; font-size:0.95rem; line-height:1.35; word-break:break-word; }
+        .ld-assign-deadline {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            font-variant-numeric: tabular-nums;
+            font-weight:600;
+            color:#475569;
+            font-size:0.88rem;
+        }
+        .ld-assign-deadline i { color:#94a3b8; font-size:0.9rem; }
+        .ld-assign-score-pill {
+            display:inline-flex; align-items:center; justify-content:center;
+            min-width:2.25rem;
+            padding:0.25rem 0.55rem;
+            border-radius:0.5rem;
+            font-weight:800;
+            font-size:0.85rem;
+            color:#5b21b6;
+            background:#f5f3ff;
+            border:1px solid #ddd6fe;
+        }
+        .ld-assign-desc {
+            display:-webkit-box;
+            -webkit-line-clamp:2;
+            -webkit-box-orient:vertical;
+            overflow:hidden;
+            max-width:min(320px, 36vw);
+            font-size:0.86rem;
+            line-height:1.45;
+            color:#64748b;
+        }
+        .ld-assign-sub-pill {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.35rem 0.75rem;
+            border-radius:999px;
+            font-size:0.75rem;
+            font-weight:800;
+            background:linear-gradient(135deg, #ede9fe 0%, #f5f3ff 100%);
+            color:#5b21b6;
+            border:1px solid #ddd6fe;
+            box-shadow:0 1px 2px rgba(91, 33, 182, 0.08);
+        }
+        .ld-assign-sub-pill i { font-size:0.8rem; }
+        .ld-assign-sub-open {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            font-size:0.8rem;
+            font-weight:600;
+            color:#94a3b8;
+        }
+        .ld-assign-sub-open::before {
+            content:''; width:6px; height:6px; border-radius:999px; background:#cbd5e1;
+        }
+        .ld-assign-actions { display:inline-flex; align-items:center; justify-content:flex-end; gap:0.4rem; flex-wrap:wrap; }
+        .ld-assign-btn-edit {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.42rem 0.8rem;
+            border-radius:0.65rem;
+            font-size:0.82rem;
+            font-weight:800;
+            border:1.5px solid #c4b5fd;
+            background:#fff;
+            color:#5b21b6;
+            cursor:pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.12s;
+        }
+        .ld-assign-btn-edit:hover { background:#f5f3ff; border-color:#a78bfa; color:#4c1d95; transform:translateY(-1px); }
+        .ld-assign-btn-del {
+            display:inline-flex; align-items:center; justify-content:center;
+            width:2.25rem; height:2.25rem;
+            padding:0;
+            border-radius:0.6rem;
+            border:1px solid #fecdd3;
+            background:linear-gradient(180deg, #fff 0%, #fff5f5 100%);
+            color:#be123c;
+            cursor:pointer;
+            transition: background 0.15s, transform 0.12s;
+        }
+        .ld-assign-btn-del:hover { background:#ffe4e6; transform:translateY(-1px); }
+        .ld-assign-locked-chip {
+            display:inline-flex; align-items:center; gap:0.35rem;
+            padding:0.35rem 0.75rem;
+            border-radius:999px;
+            font-size:0.75rem;
+            font-weight:800;
+            color:#64748b;
+            background:#f1f5f9;
+            border:1px solid #e2e8f0;
+        }
+        @media (max-width: 992px) {
+            .ld-grid { grid-template-columns: 1fr; }
+            .ld-sidebar { border-right:none; border-bottom:1px solid #ece8ff; }
+        }
+        @media (max-width: 768px) {
+            .ld-form-grid { grid-template-columns: 1fr; }
+            .ld-assign-desc { max-width: 100%; -webkit-line-clamp: 3; }
+        }
+    </style>
+
+    <div class="ld-shell">
+        <div class="ld-topbar">
+            <div class="ld-topbar-row">
+                <div>
+                    <div class="ld-crumb">
+                        <span>Home</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span>Classes</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span th:text="${classRoom.code}">Class</span>
+                        <i class="bi bi-chevron-right"></i>
+                        <span style="color:#fff;font-weight:800;">Lesson</span>
+                    </div>
+                    <div class="ld-title" th:text="${lesson.title}">Lesson Title</div>
+                    <div class="ld-sub" th:text="${(selectedSubject != null ? selectedSubject.name : (lesson.subject != null ? lesson.subject.name : 'General')) + ' · ' + classRoom.code}">
+                        Subject · Class
+                    </div>
+                </div>
+                <div class="ld-topbar-actions">
+                    <button class="ld-pill" type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#tcLessonOffcanvas"
+                            aria-controls="tcLessonOffcanvas">
+                        <i class="bi bi-list-ul"></i> Course Content
+                    </button>
+                    <a th:href="${selectedSubject != null} ? @{/teacher/classes/{classId}/subjects/{subjectId}(classId=${classRoom.id}, subjectId=${selectedSubject.id})} : @{/teacher/classes/{id}(id=${classRoom.id})}"
+                       class="ld-back">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="ld-grid">
+            <main class="ld-main">
+                <div class="ld-player-card">
+                    <div class="ld-player-top">
+                        <p class="ld-player-title">
+                            <i class="bi bi-play-circle" style="margin-right:0.35rem;"></i>
+                            <span>Lesson overview</span>
+                        </p>
+                        <div class="ld-player-actions">
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-description">
+                                <i class="bi bi-card-text"></i> Overview
+                            </button>
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-materials">
+                                <i class="bi bi-paperclip"></i> Materials
+                            </button>
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-assignments">
+                                <i class="bi bi-clipboard"></i> Assignments
+                            </button>
+                            <button class="ld-pill" type="button" data-bs-toggle="tab" data-bs-target="#ld-quizzes">
+                                <i class="bi bi-list-check"></i> Quizzes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ld-tabs" id="ldTabs">
+                    <div class="tab-content">
+                        <div class="tab-pane show active" id="ld-description" role="tabpanel">
+                            <div class="ld-pane">
+                                <div class="ld-section-title">About this lesson</div>
+                                <div class="ld-player-card" style="margin-bottom:1rem;">
+                                    <div class="ld-iframe-wrap" th:if="${overviewVideoUrl != null}">
+                                        <iframe id="ldVideoPlayer"
+                                                th:attr="data-video-url=${overviewVideoUrl}"
+                                                title="Lesson overview video"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                allowfullscreen></iframe>
+                                    </div>
+                                    <div class="ld-player-empty" th:if="${overviewVideoUrl == null}">
+                                        <div style="max-width:560px;">
+                                            <div style="font-weight:900;font-size:1.05rem;margin-bottom:0.35rem;">No video for this lesson</div>
+                                            <div style="opacity:0.9;">This lesson doesn't have an overview video yet.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ld-description" th:text="${lesson.description != null && !lesson.description.isBlank() ? lesson.description : 'No lesson description yet.'}">
+                                    Lesson description
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="ld-materials" role="tabpanel">
+                            <div class="ld-pane">
+                                <div class="ld-form-card">
+                                    <div class="ld-section-title">Add material</div>
+                                    <form th:action="@{/teacher/classes/{classId}/lessons/{lessonId}/materials/add(classId=${classRoom.id}, lessonId=${lesson.id})}"
+                                          method="post" enctype="multipart/form-data">
+                                        <input th:if="${selectedSubject != null}" type="hidden" name="subjectId" th:value="${selectedSubject.id}" />
+                                        <div class="ld-form-grid">
+                                            <div class="full">
+                                                <label class="ld-label">Upload file</label>
+                                                <input class="ld-input" type="file" name="file" />
+                                            </div>
+                                            <div class="full">
+                                                <label class="ld-label">Or video URL</label>
+                                                <input class="ld-input" type="url" name="videoUrl" placeholder="https://youtube.com/watch?v=..." />
+                                            </div>
+                                        </div>
+                                        <div class="ld-form-actions">
+                                            <button type="submit" class="ld-btn ld-btn-primary" style="border:none;">
+                                                <i class="bi bi-plus-circle"></i> Save Material
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <div class="ld-section-title">Materials</div>
+                                <div th:if="${materials != null and !materials.isEmpty()}">
+                                    <div class="ld-item" th:each="material : ${materials}">
+                                        <div class="ld-icon">
+                                            <i class="bi" th:classappend="${material.videoUrl != null ? 'bi-youtube' : 'bi-file-earmark-arrow-down'}"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="ld-item-title"
+                                                 th:text="${material.fileName != null and !material.fileName.isBlank() ? material.fileName : (material.fileUrl != null ? #strings.substringAfterLast(material.fileUrl, '/') : 'YouTube Video')}">
+                                                Material title
+                                            </div>
+                                            <div class="ld-item-meta"
+                                                 th:text="${material.classRoom == null ? 'Official material from training/admin' : 'Material added for this class'}">
+                                                Material type
+                                            </div>
+                                            <div class="ld-actions">
+                                                <a class="ld-btn ld-btn-soft" th:if="${material.videoUrl != null}" th:href="@{${material.videoUrl}}" target="_blank">
+                                                    <i class="bi bi-box-arrow-up-right"></i> Open YouTube
+                                                </a>
+                                                <a class="ld-btn ld-btn-soft" th:if="${material.fileUrl != null}" th:href="@{${material.fileUrl}}" target="_blank">
+                                                    <i class="bi bi-eye"></i> Open
+                                                </a>
+                                                <form th:if="${material.classRoom != null}"
+                                                      th:action="@{/teacher/classes/{classId}/lessons/{lessonId}/materials/{materialId}/delete(classId=${classRoom.id}, lessonId=${lesson.id}, materialId=${material.materialId})}"
+                                                      method="post"
+                                                      data-confirm="Delete this material?"
+                                                      data-confirm-title="Delete material"
+                                                      data-confirm-text="Delete">
+                                                    <input th:if="${selectedSubject != null}" type="hidden" name="subjectId" th:value="${selectedSubject.id}" />
+                                                    <button type="submit" class="ld-btn ld-btn-danger">
+                                                        <i class="bi bi-trash"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ld-empty" th:if="${materials == null or materials.isEmpty()}">No materials available for this lesson yet.</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="ld-assignments" role="tabpanel"
+             th:attr="data-class-id=${classRoom.id}, data-lesson-id=${lesson.id}, data-subject-id=${selectedSubject != null ? selectedSubject.id : ''}">
+                            <div class="ld-pane">
+                                <div class="ld-action-bar">
+                                    <div>
+                                        <p class="ld-action-title">Assignments</p>
+                                        <p class="ld-action-hint">Create and manage assignments for this lesson.</p>
+                                    </div>
+                                    <button type="button" class="ld-btn ld-btn-primary" style="border:none;"
+                                            data-bs-toggle="modal" data-bs-target="#addAssignmentModal">
+                                        <i class="bi bi-plus-circle"></i> Create Assignment
+                                    </button>
+                                </div>
+
+                                <div class="ld-assign-card" th:if="${assignments != null and !assignments.isEmpty()}">
+                                    <div class="ld-assign-card__head">
+                                        <i class="bi bi-kanban"></i>
+                                        Assignment list
+                                    </div>
+                                    <div class="table-responsive ld-assign-table-wrap">
+                                        <table class="ld-assign-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Title</th>
+                                                    <th>Deadline</th>
+                                                    <th>Max score</th>
+                                                    <th>Description</th>
+                                                    <th>Submissions</th>
+                                                    <th style="text-align:right;">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr th:each="assignment : ${assignments}"
+                                                    th:classappend="${lockedAssignmentIds != null and lockedAssignmentIds.contains(assignment.assignmentId)} ? ' ld-assign-row--locked' : ''">
+                                                    <td>
+                                                        <div class="ld-assign-title-cell">
+                                                            <span class="ld-assign-title-ico"><i class="bi bi-file-earmark-text"></i></span>
+                                                            <span class="ld-assign-title-text" th:text="${assignment.title}">Title</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span class="ld-assign-deadline" th:if="${assignment.deadline != null}">
+                                                            <i class="bi bi-clock"></i>
+                                                            <span th:text="${#temporals.format(assignment.deadline, 'dd/MM/yyyy HH:mm')}">—</span>
+                                                        </span>
+                                                        <span class="ld-assign-sub-open" th:if="${assignment.deadline == null}">Not set</span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="ld-assign-score-pill" th:if="${assignment.maxScore != null}" th:text="${assignment.maxScore}">10</span>
+                                                        <span class="ld-assign-sub-open" th:if="${assignment.maxScore == null}">—</span>
+                                                    </td>
+                                                    <td>
+                                                        <p class="ld-assign-desc mb-0"
+                                                           th:text="${assignment.description != null && !assignment.description.isBlank() ? assignment.description : '—'}">—</p>
+                                                    </td>
+                                                    <td>
+                                                        <span class="ld-assign-sub-pill"
+                                                              th:if="${lockedAssignmentIds != null and lockedAssignmentIds.contains(assignment.assignmentId)}"
+                                                              title="Students have submitted — edit and delete are disabled.">
+                                                            <i class="bi bi-lock-fill"></i> Has submissions
+                                                        </span>
+                                                        <span class="ld-assign-sub-open" th:if="${lockedAssignmentIds == null or !lockedAssignmentIds.contains(assignment.assignmentId)}">No submissions yet</span>
+                                                    </td>
+                                                    <td>
+                                                        <textarea class="d-none" th:id="${'ldAssDesc' + assignment.assignmentId}" th:text="${assignment.description}"></textarea>
+                                                        <div class="ld-assign-actions">
+                                                            <th:block th:if="${lockedAssignmentIds == null or !lockedAssignmentIds.contains(assignment.assignmentId)}">
+                                                                <button type="button" class="ld-assign-btn-edit ld-assignment-edit"
+                                                                        th:attr="data-assignment-id=${assignment.assignmentId},
+                                                                                 data-title=${assignment.title},
+                                                                                 data-max-score=${assignment.maxScore != null ? assignment.maxScore : ''},
+                                                                                 data-deadline=${assignment.deadline != null ? #temporals.format(assignment.deadline, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                                                        onclick="openEditAssignmentModal(this)">
+                                                                    <i class="bi bi-pencil-square"></i> Edit
+                                                                </button>
+                                                                <form class="d-inline m-0"
+                                                                      th:action="@{/teacher/classes/{classId}/lessons/{lessonId}/assignments/{assignmentId}/delete(classId=${classRoom.id}, lessonId=${lesson.id}, assignmentId=${assignment.assignmentId})}"
+                                                                      method="post"
+                                                                      data-confirm="Delete this assignment?"
+                                                                      data-confirm-title="Delete assignment"
+                                                                      data-confirm-text="Delete">
+                                                                    <input th:if="${selectedSubject != null}" type="hidden" name="subjectId" th:value="${selectedSubject.id}" />
+                                                                    <button type="submit" class="ld-assign-btn-del" title="Delete assignment" aria-label="Delete assignment">
+                                                                        <i class="bi bi-trash"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </th:block>
+                                                            <span class="ld-assign-locked-chip"
+                                                                  th:if="${lockedAssignmentIds != null and lockedAssignmentIds.contains(assignment.assignmentId)}">
+                                                                <i class="bi bi-shield-lock"></i> Locked
+                                                            </span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="ld-empty" th:if="${assignments == null or assignments.isEmpty()}">No assignments have been added for this lesson yet.</div>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane" id="ld-quizzes" role="tabpanel">
+                            <div class="ld-pane">
+                                <div class="ld-action-bar">
+                                    <div>
+                                        <p class="ld-action-title">Quizzes</p>
+                                        <p class="ld-action-hint">Create a quiz for this lesson, then track submissions here.</p>
+                                    </div>
+                                    <a th:href="@{/quiz/create(classId=${classRoom.id}, subjectId=${selectedSubject != null ? selectedSubject.id : (lesson.subject != null ? lesson.subject.id : null)}, lessonId=${lesson.id})}"
+                                       class="ld-btn ld-btn-primary" style="border:none;">
+                                        <i class="bi bi-plus-circle"></i> Create Quiz
+                                    </a>
+                                </div>
+                                <div th:if="${quizzes != null and !quizzes.isEmpty()}">
+                                    <div class="ld-item" th:each="quiz : ${quizzes}">
+                                        <div class="ld-icon" style="background:#f3edff; color:#7c3aed;">
+                                            <i class="bi bi-list-check"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="ld-item-title" th:text="${quiz.title != null and !quiz.title.isEmpty() ? quiz.title : 'Quiz #' + quiz.quizId}">Quiz</div>
+                                            <div class="ld-item-meta">
+                                                <th:block th:if="${quiz.durationMinutes != null}">
+                                                    <span th:text="${quiz.durationMinutes + ' min'}">Duration</span>
+                                                </th:block>
+                                                <th:block th:if="${quiz.deadline != null}">
+                                                    · <span th:text="${'Deadline: ' + #temporals.format(quiz.deadline, 'yyyy-MM-dd HH:mm')}">Deadline</span>
+                                                </th:block>
+                                            </div>
+                                            <div class="ld-actions" style="margin-top:0.85rem;">
+                                                <a class="ld-btn ld-btn-soft"
+                                                   th:if="${lockedQuizIds == null or !lockedQuizIds.contains(quiz.quizId)}"
+                                                   th:href="@{/quiz/edit/{id}(id=${quiz.quizId})}">
+                                                    <i class="bi bi-pencil-square"></i> Edit
+                                                </a>
+                                                <span class="ld-badge"
+                                                      th:if="${lockedQuizIds != null and lockedQuizIds.contains(quiz.quizId)}"
+                                                      style="display:inline-flex;align-items:center;gap:0.35rem;background:#ede9fe;color:#5b21b6;border-radius:999px;padding:0.28rem 0.7rem;font-size:0.82rem;font-weight:900;">
+                                                    Locked
+                                                </span>
+                                                <a class="ld-btn ld-btn-soft" th:href="@{/quiz/{quizId}/submissions(quizId=${quiz.quizId})}">
+                                                    <i class="bi bi-bar-chart"></i> Submissions
+                                                </a>
+                                                <a th:if="${lockedQuizIds == null or !lockedQuizIds.contains(quiz.quizId)}"
+                                                    th:href="@{/quiz/delete/{id}(id=${quiz.quizId})}"
+                                                    class="ld-btn"
+                                                    style="background:#fff1f2;color:#b42318;border:1px solid #fecdd3;"
+                                                    onclick="return confirm('Xóa quiz này? Hành động không thể hoàn tác.')">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ld-empty" th:if="${quizzes == null or quizzes.isEmpty()}">No quizzes have been created for this lesson yet.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    // Set min datetime on deadline inputs to prevent past dates
+                    document.querySelectorAll('input[type="datetime-local"][name="deadline"]').forEach(function(input) {
+                        var now = new Date();
+                        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                        input.min = now.toISOString().slice(0, 16);
+                    });
+
+                    // Char counter for description textareas
+                    document.querySelectorAll('textarea[data-maxlen]').forEach(function(textarea) {
+                        var max = parseInt(textarea.dataset.maxlen, 10);
+                        var counter = document.getElementById(textarea.dataset.counterId);
+                        if (counter) {
+                            textarea.addEventListener('input', function() {
+                                counter.textContent = textarea.value.length + ' / ' + max;
+                            });
+                        }
+                    });
+
+                    function ldToYouTubeEmbed(url) {
+                        if (!url) return null;
+                        try {
+                            const u = new URL(url);
+                            let id = null;
+                            if (u.hostname.includes('youtu.be')) {
+                                id = u.pathname.replace('/', '');
+                            } else if (u.hostname.includes('youtube.com')) {
+                                if (u.pathname.startsWith('/embed/')) id = u.pathname.split('/embed/')[1];
+                                else if (u.searchParams.get('v')) id = u.searchParams.get('v');
+                                else if (u.pathname.startsWith('/shorts/')) id = u.pathname.split('/shorts/')[1];
+                            }
+                            if (!id) return url;
+                            id = id.split('?')[0].split('&')[0];
+                            return 'https://www.youtube.com/embed/' + id + '?rel=0&modestbranding=1';
+                        } catch (e) {
+                            return url;
+                        }
+                    }
+
+                    document.addEventListener('DOMContentLoaded', function () {
+                        const iframe = document.getElementById('ldVideoPlayer');
+                        if (iframe) {
+                            const initial = iframe.getAttribute('data-video-url');
+                            const embed = ldToYouTubeEmbed(initial);
+                            if (embed) iframe.src = embed;
+                        }
+
+                        // Fallback tab toggling (works even if Bootstrap tab JS isn't loaded)
+                        document.querySelectorAll('[data-bs-toggle="tab"][data-bs-target]').forEach(function (btn) {
+                            btn.addEventListener('click', function () {
+                                const targetSel = this.getAttribute('data-bs-target');
+                                if (!targetSel) return;
+                                const target = document.querySelector(targetSel);
+                                if (!target) return;
+                                document.querySelectorAll('#ldTabs .tab-pane').forEach(function (p) {
+                                    p.classList.remove('active', 'show');
+                                });
+                                target.classList.add('active', 'show');
+                                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            });
+                        });
+                    });
+
+                </script>
+
+            <!-- Edit Assignment Modal -->
+            <div class="modal fade" id="addAssignmentModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content" style="border-radius:1rem; border:none; box-shadow:0 24px 64px rgba(76,29,149,0.2);">
+                        <div class="modal-header" style="border-bottom:1px solid #ede9ff; background:linear-gradient(135deg,#faf5ff,#f5f3ff); border-radius:1rem 1rem 0 0; padding:1rem 1.25rem;">
+                            <h5 class="modal-title" style="font-weight:800; color:#2d2460; font-size:1rem; display:flex; align-items:center; gap:0.5rem;">
+                                <i class="bi bi-plus-circle" style="color:#7c3aed;"></i> Create Assignment
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form id="addAssignmentForm" th:action="@{/teacher/classes/{classId}/lessons/{lessonId}/assignments/add(classId=${classRoom.id}, lessonId=${lesson.id})}" method="post">
+                            <div class="modal-body" style="padding:1.25rem;">
+                                <input th:if="${selectedSubject != null}" type="hidden" name="subjectId" th:value="${selectedSubject.id}" />
+                                <div class="ld-form-grid">
+                                    <div>
+                                        <label class="ld-label">Title <span class="text-danger">*</span></label>
+                                        <input class="ld-input" type="text" name="title" required />
+                                    </div>
+                                    <div>
+                                        <label class="ld-label">Deadline</label>
+                                        <input class="ld-input" type="datetime-local" name="deadline" id="addDeadline" />
+                                    </div>
+                                    <div>
+                                        <label class="ld-label">Max score</label>
+                                        <input class="ld-input" type="number" name="maxScore" id="addMaxScore" min="0" placeholder="10" />
+                                    </div>
+                                    <div class="full">
+                                        <label class="ld-label">Description</label>
+                                        <textarea class="ld-textarea" name="description" placeholder="Enter assignment requirements, instructions, and deadline notes..." maxlength="2000" data-maxlen="2000" data-counter-id="addDescCounter"></textarea>
+                                        <small class="text-muted" style="font-size:0.75rem;"><span id="addDescCounter">0 / 2000</span> characters</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer" style="border-top:1px solid #ede9ff; padding:1rem 1.25rem; display:flex; gap:0.6rem; justify-content:flex-end;">
+                                <button type="button" class="ld-btn ld-btn-soft" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="ld-btn ld-btn-primary" style="border:none;">
+                                    <i class="bi bi-check-circle"></i> Save Assignment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Assignment Modal -->
+            <div class="modal fade" id="editAssignmentModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content" style="border-radius:1rem; border:none; box-shadow:0 24px 64px rgba(76,29,149,0.2);">
+                        <div class="modal-header" style="border-bottom:1px solid #ede9ff; background:linear-gradient(135deg,#faf5ff,#f5f3ff); border-radius:1rem 1rem 0 0; padding:1rem 1.25rem;">
+                            <h5 class="modal-title" style="font-weight:800; color:#2d2460; font-size:1rem; display:flex; align-items:center; gap:0.5rem;">
+                                <i class="bi bi-pencil-square" style="color:#7c3aed;"></i> Edit Assignment
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form id="editAssignmentForm" method="post">
+                            <div class="modal-body" style="padding:1.25rem;">
+                                <input type="hidden" name="_method" value="PUT" />
+                                <div class="ld-form-grid">
+                                    <div>
+                                        <label class="ld-label">Title <span class="text-danger">*</span></label>
+                                        <input class="ld-input" type="text" name="title" id="eaTitle" required />
+                                    </div>
+                                    <div>
+                                        <label class="ld-label">Deadline</label>
+                                        <input class="ld-input" type="datetime-local" name="deadline" id="eaDeadline" />
+                                    </div>
+                                    <div>
+                                        <label class="ld-label">Max score</label>
+                                        <input class="ld-input" type="number" name="maxScore" id="eaMaxScore" min="0" />
+                                    </div>
+                                    <div class="full">
+                                        <label class="ld-label">Description</label>
+                                        <textarea class="ld-textarea" name="description" id="eaDescription" maxlength="2000" data-maxlen="2000" data-counter-id="eaDescCounter" placeholder="Enter assignment requirements..."></textarea>
+                                        <small class="text-muted" style="font-size:0.75rem;"><span id="eaDescCounter">0 / 2000</span> characters</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer" style="border-top:1px solid #ede9ff; padding:1rem 1.25rem; display:flex; gap:0.6rem; justify-content:flex-end;">
+                                <button type="button" class="ld-btn ld-btn-soft" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="ld-btn ld-btn-primary" style="border:none;"><i class="bi bi-check-circle"></i> Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+            function validateAssignmentDeadlineAndScore(deadlineValue, maxScoreValue) {
+                if (deadlineValue) {
+                    var selected = new Date(deadlineValue);
+                    var now = new Date();
+                    if (!isNaN(selected.getTime()) && selected.getTime() < now.getTime()) {
+                        appNotify('warning', 'Deadline cannot be in the past.');
+                        return false;
+                    }
+                }
+                if (maxScoreValue !== null && maxScoreValue !== undefined && String(maxScoreValue).trim() !== '') {
+                    var score = Number(maxScoreValue);
+                    if (!Number.isFinite(score) || score < 0) {
+                        appNotify('warning', 'Max score cannot be negative.');
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            function openEditAssignmentModal(btn) {
+                var id = btn.dataset.assignmentId;
+                var title = btn.dataset.title || '';
+                var maxScore = btn.dataset.maxScore || '';
+                var deadline = btn.dataset.deadline || '';
+                var description = '';
+                var descNode = document.getElementById('ldAssDesc' + id);
+                if (descNode) {
+                    description = descNode.value || descNode.textContent || '';
+                }
+
+                document.getElementById('eaTitle').value = title;
+                document.getElementById('eaDeadline').value = deadline;
+                document.getElementById('eaMaxScore').value = maxScore;
+                document.getElementById('eaDescription').value = description;
+
+                // Set min date on deadline
+                var now = new Date();
+                now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                document.getElementById('eaDeadline').min = now.toISOString().slice(0, 16);
+
+                // Update char counter
+                var counter = document.getElementById('eaDescCounter');
+                if (counter) counter.textContent = description.length + ' / 2000';
+
+                var classId = document.getElementById('ld-assignments').dataset.classId;
+                var lessonId = document.getElementById('ld-assignments').dataset.lessonId;
+                var subjectId = document.getElementById('ld-assignments').dataset.subjectId || null;
+                var actionUrl = '/teacher/classes/' + classId + '/lessons/' + lessonId + '/assignments/' + id + '/edit';
+                if (subjectId) actionUrl += '?subjectId=' + subjectId;
+                document.getElementById('editAssignmentForm').action = actionUrl;
+
+                var modal = new bootstrap.Modal(document.getElementById('editAssignmentModal'));
+                modal.show();
+            }
+
+            // Char counter for edit modal description
+            document.getElementById('eaDescription')?.addEventListener('input', function() {
+                var counter = document.getElementById('eaDescCounter');
+                if (counter) counter.textContent = this.value.length + ' / 2000';
+            });
+
+            document.getElementById('addAssignmentForm')?.addEventListener('submit', function (e) {
+                var deadline = document.getElementById('addDeadline')?.value || '';
+                var maxScore = document.getElementById('addMaxScore')?.value || '';
+                if (!validateAssignmentDeadlineAndScore(deadline, maxScore)) {
+                    e.preventDefault();
+                }
+            });
+
+            document.getElementById('editAssignmentForm')?.addEventListener('submit', function (e) {
+                var deadline = document.getElementById('eaDeadline')?.value || '';
+                var maxScore = document.getElementById('eaMaxScore')?.value || '';
+                if (!validateAssignmentDeadlineAndScore(deadline, maxScore)) {
+                    e.preventDefault();
+                }
+            });
+
+            function enforceDeadlineNotPast(inputId) {
+                var input = document.getElementById(inputId);
+                if (!input) return;
+                var setMinNow = function () {
+                    var now = new Date();
+                    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+                    input.min = now.toISOString().slice(0, 16);
+                };
+                var validate = function () {
+                    if (!input.value) {
+                        input.setCustomValidity('');
+                        return;
+                    }
+                    var selected = new Date(input.value);
+                    if (!isNaN(selected.getTime()) && selected.getTime() < new Date().getTime()) {
+                        input.setCustomValidity('Deadline cannot be in the past.');
+                    } else {
+                        input.setCustomValidity('');
+                    }
+                };
+                setMinNow();
+                input.addEventListener('focus', setMinNow);
+                input.addEventListener('change', function () {
+                    setMinNow();
+                    validate();
+                    input.reportValidity();
+                });
+                input.addEventListener('input', validate);
+            }
+
+            enforceDeadlineNotPast('addDeadline');
+            enforceDeadlineNotPast('eaDeadline');
+            </script>
+
+				        <!-- ══ Right-side offcanvas: Course Content (reusable fragment) ══ -->
+				        <th:block th:replace="~{fragments/lesson-offcanvas :: offcanvasStyles}"></th:block>
+				        <th:block th:replace="~{fragments/lesson-offcanvas :: offcanvas(
+				            offcanvasId=${offcanvasId},
+				            offcanvasTitle=${offcanvasTitle},
+				            offcanvasLessons=${offcanvasLessons},
+				            offcanvasCurrentId=${offcanvasCurrentId},
+				            offcanvasClassId=${offcanvasClassId},
+				            offcanvasSubjectId=${offcanvasSubjectId},
+				            offcanvasAudience=${offcanvasAudience}
+				        )}"></th:block>
+
+            </main>
+        </div>
+    </div>
